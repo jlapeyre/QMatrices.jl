@@ -4,7 +4,18 @@
 
 # Performance note: building a small matrix with a literal like `[a b; c d]` is
 # slow compared to allocating with `undef` and then setting elements one at a time
-# using literal indices. Some functions below do the latter for this reason.
+# using literal indices. For example, 10 times slower for RX and 20 times slower for RXX.
+# So the functions below do the latter.
+
+# Return the 2x2 matrix `[a b; c d]`, with the same element type as the literal.
+@inline function _mat2x2(a, b, c, d)
+    m = Matrix{promote_type(typeof(a), typeof(b), typeof(c), typeof(d))}(undef, 2, 2)
+    @inbounds m[1, 1] = a
+    @inbounds m[2, 1] = c
+    @inbounds m[1, 2] = b
+    @inbounds m[2, 2] = d
+    return m
+end
 
 """
     Rphi(ϕ)
@@ -13,7 +24,7 @@ The phase shift gate ``R_ϕ = [1 0; 0 e^{iϕ}]``.
 This is equivalent to qiskit's `u1` (or `p`) gate.
 """
 function Rphi(ϕ)
-    return [1 0; 0 cis(ϕ)]
+    return _mat2x2(1, 0, 0, cis(ϕ))
 end
 
 # Could use complex(reverse(sincospi(z))...)
@@ -31,7 +42,7 @@ Return the ``R_ϕ`` gate for ``ϕ = zπ``. This is more accurate
 than `Rphi(pi * z)`.
 """
 function Rphipi(z)
-    return [1 0; 0 _exp_ipi(z)]
+    return _mat2x2(1, 0, 0, _exp_ipi(z))
 end
 
 """
@@ -40,10 +51,13 @@ end
 Qiskit's `u2` gate. `U2(ϕ, λ) == U(π/2, ϕ, λ)`.
 """
 function U2(ϕ, λ)
-    return [1 -cis(λ); cis(ϕ) cis(ϕ + λ)] / sqrt(2)
+    m = _mat2x2(1, -cis(λ), cis(ϕ), cis(ϕ + λ))
+    # Compute `sqrt(2)` in the element type, which may be, for example, `Complex{BigFloat}`.
+    m ./= sqrt(real(eltype(m))(2))
+    return m
 end
 
-# This does not appar any faster than computing each separately
+# This does not appear any faster than computing each separately
 # function RXalt(θ)
 #     (s, c) = sincos(θ/2)
 #     si = - im * s
@@ -58,7 +72,7 @@ The rotation `exp(-im * θ/2 * X)`.
 function RX(θ)
     c = cos(θ/2)
     s = - im * sin(θ/2)
-    return [c s; s c]
+    return _mat2x2(c, s, s, c)
 end
 
 """
@@ -70,7 +84,7 @@ example integers and half-integers.
 function RXpi(z)
     c = cospi(z/2)
     s = -im * sinpi(z/2)
-    return [c s; s c]
+    return _mat2x2(c, s, s, c)
 end
 
 """
@@ -81,7 +95,7 @@ The rotation `exp(-im * θ/2 * Y)`.
 function RY(θ)
     c = cos(θ/2)
     s = sin(θ/2)
-    return [c -s; s c]
+    return _mat2x2(c, -s, s, c)
 end
 
 """
@@ -92,7 +106,7 @@ The rotation `RY(π * z)`, computed more accurately for some values of `z`.
 function RYpi(z)
     c = cospi(z/2)
     s = sinpi(z/2)
-    return [c -s; s c]
+    return _mat2x2(c, -s, s, c)
 end
 
 """
@@ -101,7 +115,7 @@ end
 The rotation `exp(-im * θ/2 * Z)`.
 """
 function RZ(θ)
-    return [cis(-θ/2) 0; 0 cis(θ/2)]
+    return _mat2x2(cis(-θ/2), 0, 0, cis(θ/2))
 end
 
 """
@@ -110,7 +124,7 @@ end
 The rotation `RZ(π * z)`, computed more accurately for some values of `z`.
 """
 function RZpi(z)
-    return [_exp_ipi(-z/2) 0; 0 _exp_ipi(z/2)]
+    return _mat2x2(_exp_ipi(-z/2), 0, 0, _exp_ipi(z/2))
 end
 
 """
@@ -132,7 +146,7 @@ function Ualt(θ, ϕ, λ)
     f01 = complex(-cfml, sfml) * s
     f10 = complex(cfml, sfml) * s
     f11 = complex(cfpl, sfpl) * c
-    return [f00 f01; f10 f11]
+    return _mat2x2(f00, f01, f10, f11)
 end
 
 """
@@ -156,7 +170,7 @@ function U(θ, ϕ, λ)
     f01 = -s * complex(cos(λ), sin(λ))
     f10 = s * complex(cos(ϕ), sin(ϕ))
     f11 = c * complex(cfpl, sfpl)
-    return [f00 f01; f10 f11]
+    return _mat2x2(f00, f01, f10, f11)
 end
 
 """
@@ -178,7 +192,7 @@ function Ualtpi(θ, ϕ, λ)
     f01 = complex(-cfml, sfml) * s
     f10 = complex(cfml, sfml) * s
     f11 = complex(cfpl, sfpl) * c
-    return [f00 f01; f10 f11]
+    return _mat2x2(f00, f01, f10, f11)
 end
 
 function _R(θ, ϕ, sincosf)
@@ -254,10 +268,12 @@ function _RXX(θ, sincosf)
     (s_a, c) = sincosf(θ / 2)
     s = -im * s_a
     z = zero(θ)
-    [c z z s
-     z c s z
-     z s c z
-     s z z c]
+    m = zeros(promote_type(typeof(c), typeof(s), typeof(z)), 4, 4)
+    @inbounds for i in 1:4
+        m[i, i] = c
+        m[i, 5 - i] = s
+    end
+    return m
 end
 
 """
@@ -279,18 +295,19 @@ function RXXYYpi(θ)
 end
 
 
-function _RXXYY end
-
-let
-    IIh = II / 2
-    ZZh = ZZ / 2
-    IIZZp = IIh + ZZh
-    IIZZm = IIh - ZZh
-    XXYY = (XX + YY)/2
-    global _RXXYY
-    function _RXXYY(θ, cfunc, sfunc)
-        return IIZZp + cfunc(θ) * IIZZm -im * sfunc(θ) * XXYY
-    end
+# (X⊗X + Y⊗Y)/2 swaps |01⟩ and |10⟩ and annihilates |00⟩ and |11⟩.
+# So the gate is the identity on |00⟩ and |11⟩, and `RX(2θ)` on the span of |01⟩ and |10⟩.
+function _RXXYY(θ, cfunc, sfunc)
+    c = cfunc(θ)
+    s = -im * sfunc(θ)
+    m = zeros(promote_type(typeof(c), typeof(s)), 4, 4)
+    @inbounds m[1, 1] = 1
+    @inbounds m[2, 2] = c
+    @inbounds m[3, 2] = s
+    @inbounds m[2, 3] = s
+    @inbounds m[3, 3] = c
+    @inbounds m[4, 4] = 1
+    return m
 end
 
 """
@@ -315,10 +332,19 @@ function _RXZ(θ, cosf, sinf)
     t =  θ / 2
     c = cosf(t)
     s = im * sinf(t)
-    [c  0 -s  0
-     0  c  0  s
-    -s  0  c  0
-     0  s  0  c]
+    # [c  0 -s  0
+    #  0  c  0  s
+    # -s  0  c  0
+    #  0  s  0  c]
+    m = zeros(promote_type(typeof(c), typeof(s)), 4, 4)
+    @inbounds for i in 1:4
+        m[i, i] = c
+    end
+    @inbounds m[3, 1] = -s
+    @inbounds m[1, 3] = -s
+    @inbounds m[4, 2] = s
+    @inbounds m[2, 4] = s
+    return m
 end
 
 """
@@ -344,11 +370,8 @@ function _RZZ(θ, sincosf)
     (s, c) = sincosf(t)
     a = c - im  * s
     b = c + im * s
-    m = zeros(Complex{typeof(t)}, 4, 4)
-    # m = Matrix{Complex{typeof(t)}}(undef, 4, 4)
-    # for i in 1:16
-    #     @inbounds m[i] = 0.0
-    # end
+    # Element type from the computed values, not from `t`, which may be, for example, `Rational`.
+    m = zeros(promote_type(typeof(a), typeof(b)), 4, 4)
     @inbounds m[1,1] = a
     @inbounds m[2,2] = b
     @inbounds m[3,3] = b
@@ -384,8 +407,17 @@ function _RZX(θ, cosf, sinf)
     t =  θ / 2
     c = cosf(t)
     s = im * sinf(t)
-    [c -s  0  0
-    -s  c  0  0
-     0  0  c  s
-     0  0  s  c]
+    # [c -s  0  0
+    # -s  c  0  0
+    #  0  0  c  s
+    #  0  0  s  c]
+    m = zeros(promote_type(typeof(c), typeof(s)), 4, 4)
+    @inbounds for i in 1:4
+        m[i, i] = c
+    end
+    @inbounds m[2, 1] = -s
+    @inbounds m[1, 2] = -s
+    @inbounds m[4, 3] = s
+    @inbounds m[3, 4] = s
+    return m
 end

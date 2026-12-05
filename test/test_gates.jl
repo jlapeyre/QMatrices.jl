@@ -80,6 +80,23 @@ end
     @test RZZ(1) ≈ RZZ(1.0)
 end
 
+@testset "Element types" begin
+    # RZZ and RZZpi returned Complex{Rational} for Rational θ
+    @test eltype(RZZpi(1//2)) == ComplexF64
+    @test RZZpi(1//2) ≈ RZZ(π / 2)
+    for f in (RX, RXpi, RZ, RZpi, Rphi, Rphipi, RXX, RXXpi, RXZ, RXZpi, RZX, RZXpi, RZZ, RZZpi, RXXYY, RXXYYpi)
+        @test eltype(f(0.3f0)) == ComplexF32
+        @test eltype(f(0.3)) == ComplexF64
+        @test eltype(f(big(0.3))) == Complex{BigFloat}
+    end
+    @test eltype(RY(0.3f0)) == Float32
+    @test eltype(RYpi(1)) == Float64
+    @test eltype(U2(big(0.3), 0.2)) == Complex{BigFloat}
+    @test eltype(U2(0.3f0, 0.2f0)) == ComplexF32
+    # Divided by Float64 sqrt(2), so was accurate only to about 1e-17
+    @test U2(big(0.3), big(0.2)) ≈ U(big(π) / 2, big(0.3), big(0.2)) atol=1e-60
+end
+
 @testset "Spin-1" begin
     @test S1x * S1y - S1y * S1x ≈ im * S1z
     @test S1y * S1z - S1z * S1y ≈ im * S1x
