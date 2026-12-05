@@ -1,0 +1,10 @@
+[deps]
+JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
+QMatrices = "e8637a5f-fa46-429a-85d3-62b6b7f83b1f"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[sources]
+QMatrices = {path = "../.."}
+
+[compat]
+JET = "0.9, 0.10, 0.11, 0.12, 0.13"
