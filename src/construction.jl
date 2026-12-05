@@ -26,6 +26,8 @@ Return a computational-basis state as a vector.
 - `ket(s)`: the state labeled by the bitstring `s`, for example `ket("0110")`.
 
 The first bit is the most significant. So `ket(0, 1) == ket("01") == kron(z0, z1)`.
+
+`ket(0)` and `ket(1)` return the constants `z0` and `z1` themselves, not copies. Don't modify them.
 """
 ket(b::Integer) = b == 0 ? z0 : b == 1 ? z1 : throw(DomainError(b))
 

@@ -56,6 +56,8 @@ const bell_proj = proj.(_bells)
     bell(a, b)
 
 Return the Bell state `bab`, for example `bell(0, 1) === b01`. `a` and `b` must be `0` or `1`.
+
+This returns the constant itself, not a copy. Don't modify it.
 """
 function bell(a, b)
     (a == 0 || a == 1) || throw(DomainError(a, "bell: a must be 0 or 1"))
