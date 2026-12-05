@@ -1,7 +1,7 @@
 name = "QMatrices"
 uuid = "e8637a5f-fa46-429a-85d3-62b6b7f83b1f"
 authors = ["John Lapeyre <jlapeyre@users.noreply.github.com>"]
-version = "0.14.0"
+version = "0.14.1"
 
 [deps]
 ILog2 = "2cd5bd5f-40a1-5050-9e10-fc8cdb6109f5"
@@ -10,19 +10,17 @@ PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 
 [compat]
-Aqua = ">= 0.8"
+Aqua = "0.8"
 ILog2 = "2.0.0"
-JET = "0.0.1, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9"
 LinearAlgebra = ">= 0.0"
 PrecompileTools = "1"
 Random = ">= 0.0"
 Test = ">= 0.0"
-julia = "1.6,1.11,1.12"
+julia = "1.6"
 
 [extras]
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
-JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Test", "Aqua", "JET"]
+test = ["Test", "Aqua"]

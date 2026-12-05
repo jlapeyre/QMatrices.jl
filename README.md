@@ -1,11 +1,49 @@
 [![Build Status](https://github.com/jlapeyre/QMatrices.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/jlapeyre/QMatrices.jl/actions/workflows/CI.yml?query=branch%3Amain)
 [![Coverage](https://codecov.io/gh/jlapeyre/QMatrices.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/jlapeyre/QMatrices.jl)
 [![Aqua QA](https://raw.githubusercontent.com/JuliaTesting/Aqua.jl/master/badge.svg)](https://github.com/JuliaTesting/Aqua.jl)
-<!-- [![](https://img.shields.io/badge/%F0%9F%9B%A9%EF%B8%8F_tested_with-JET.jl-233f9a)](https://github.com/aviatesk/JET.jl) -->
 
 # QMatrices
 
 Plain-data matrices and other objects for quantum information and computation.
 
 This is a collection of matrices and tools for generating them. I add things here
-when I need them.
+when I need them. Everything is a plain `Matrix` or `Vector`; there are no special types.
+
+## Example
+
+```julia
+julia> using QMatrices
+
+julia> CX * (H ⊗ I2) * ket(0, 0) ≈ b00
+true
+
+julia> RXpi(1)
+2×2 Matrix{ComplexF64}:
+ 0.0+0.0im  0.0-1.0im
+ 0.0-1.0im  0.0+0.0im
+
+julia> compose("HZH") ≈ X
+true
+```
+
+## Conventions
+
+- Multi-qubit states and operators are ordered with the first qubit most significant.
+  So `ket(0, 1) == ket("01") == z0 ⊗ z1`.
+- In controlled gates, such as `CX` and `control(A)`, the control qubits come first.
+- Rotations are `RX(θ) = exp(-im θ/2 X)`, etc. Functions with suffix `pi` take angles
+  in units of `π`, for example `RXpi(z) ≈ RX(π * z)`. These are more accurate for some angles,
+  for example integer and half-integer multiples of `π`.
+
+## Contents
+
+See the docstrings for details.
+
+- **States**: `z0, z1, plus, minus, iplus, iminus`; Bell states `b00, b01, b10, b11`, `bell(a, b)`
+- **Single-qubit gates**: `I2, X, Y, Z, H, S, T, SX`
+- **Multi-qubit gates**: `SWAP, iSWAP, ECR`, controlled gates `CX, CY, CZ, CH, CCX, CCY, CCZ, CCH, CSWAP`,
+  and `AB = A ⊗ B` for all `A, B` in `I, X, Y, Z, H` (for example `XZ`, `IH`)
+- **Parametric gates**: `RX, RY, RZ, RXX, RZZ, RXZ, RZX, RXXYY, R, Rphi, U, Ualt, U2`, and their `pi` variants
+- **Other matrices**: spin-1 matrices `S1x, S1y, S1z`; `magic_basis`; `comp_to_bell, bell_to_comp`; `bell_proj`
+- **Construction**: `ket, zeroket, oneket, ketbra, proj, E, control, swap, compose, bell_diag, ⊗`
+- **Random matrices**: `random_unitary, random_unitary!, random_special_unitary, random_unitary_hermitian, random_normal, random_orthogonal`

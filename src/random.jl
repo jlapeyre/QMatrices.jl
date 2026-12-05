@@ -3,9 +3,11 @@ using LinearAlgebra: Diagonal
 import Random
 
 """
-    random_unitary(::Type{T}=Float64, n::Integer) where T <: AbstractFloat
+    random_unitary(n::Integer)
+    random_unitary(::Type{T}, n::Integer) where T <: AbstractFloat
 
-Return a Haar-random `nxn` unitary matrix.
+Return a Haar-random `n`x`n` unitary matrix with elements of type `Complex{T}`.
+The default `T` is `Float64`.
 
 Types other than `Float64` are supported only for `n` equal to two.
 
@@ -14,7 +16,7 @@ F Mezzadri, arXiv:math-ph/0609050
 """
 function random_unitary(::Type{T}, n::Integer) where T <: AbstractFloat
     n == 2 && return _random_unitary_2x2(T)
-    throw(ArgumentError(lazy"Type '$T' supported only for 2x2 matrices"))
+    throw(ArgumentError("Type '$T' supported only for 2x2 matrices"))
 end
 
 function random_unitary(::Type{Float64}, n::Integer)
@@ -25,7 +27,11 @@ function random_unitary(n::Integer)
     return random_unitary(Float64, n)
 end
 
-# FIXME: 2x2 allocates a new matrix
+"""
+    random_unitary!(A::Matrix{ComplexF64})
+
+Overwrite the square matrix `A` with a Haar-random unitary matrix and return `A`.
+"""
 function random_unitary!(A::Matrix{ComplexF64})
     dims = size(A)
     if dims[1] != dims[2]
@@ -36,9 +42,9 @@ function random_unitary!(A::Matrix{ComplexF64})
 end
 
 """
-    _random_unitary_2x2()
+    _random_unitary_2x2(::Type{T})
 
-Return a Haar-random 2x2 unitary matrix.
+Return a Haar-random 2x2 unitary matrix with elements of type `Complex{T}`.
 
 This function is 10 times faster than `_random_unitary(2)`.
 """
@@ -49,15 +55,6 @@ function _random_unitary_2x2(::Type{T}) where T
     (alpha, beta, gamma) = T(2) * pi .* (rand(T), rand(T), rand(T))
     return [cis(beta + alpha)    * cp  cis(gamma + alpha) * sp
             -cis(-gamma + alpha) * sp  cis(-beta + alpha) * cp]
-end
-
-function _random_unitary_2x2B()
-    sp_squared = rand() # sin^2(phi)
-    sp = sqrt(sp_squared) # sin(phi)
-    cp = sqrt(1 - sp_squared) # cos(phi)
-    (alpha, beta, gamma) = 2 .* (rand(), rand(), rand())
-    return [cispi(beta + alpha)    * cp  cispi(gamma + alpha) * sp
-            -cispi(-gamma + alpha) * sp  cispi(-beta + alpha) * cp]
 end
 
 function _random_unitary_2x2!(a::Matrix{<:Complex})
@@ -92,24 +89,18 @@ function _random_unitary!(A::AbstractMatrix)
     return LinearAlgebra.mul!(A, qr_fac.Q, ph)
 end
 
-# TODO: could make a much faster special case for 2x2 matrices
-#
-# You can verify with this function that exp(im*theata*U) has det=1
-# if U is Hermitian, unitary, with trace 0.
-# Obvious for n=2. You can test here for larger n. This must be provable
-# This may be good enough if you need some kind of random Hermitian unitary
-#  But, this is uniform over eigenvalues. This is probably not
-# a good measure. All +1 or all -1 will give +-I, which, in some kind of Haar
-# sense, should never happen.
+# Note: exp(im*θ*U) has det=1 if U is Hermitian, unitary, with trace 0.
 """
     random_unitary_hermitian(n::Integer; trace=nothing)
 
-Return a random Hermitian, unitary matrix. If `trace` is an
-integer, then constrain the trace to this value.
+Return a random Hermitian, unitary matrix. That is, `U * D * U'`, where `U` is
+Haar-random and `D` is diagonal with entries `±1`.
 
-If the trace is not constrained, then you are likely to get the identity operator even
-though there is only one such operator and an infinite number of
-trace-zero matrices (for even `n`).
+If `trace` is `nothing`, each diagonal entry of `D` is chosen independently and uniformly
+from `±1`. Note that this measure gives positive weight to each of the isolated points `±I`.
+
+If `trace` is an integer, then exactly `(n + trace) / 2` of the entries of `D` are `+1`.
+`trace` must satisfy `-n <= trace <= n`, and have the same parity as `n`.
 """
 function random_unitary_hermitian(n::Integer; trace::Union{Integer,Nothing}=nothing)
     if n < 0
@@ -124,7 +115,7 @@ function random_unitary_hermitian(n::Integer; trace::Union{Integer,Nothing}=noth
         if ! iseven(trace + n)
             throw(ArgumentError("Requested trace must be of the same parity as matrix dimension n."))
         end
-        if trace > n || trace < n
+        if trace > n || trace < -n
             throw(ArgumentError("Trace must be less than or equal to n and greater than or equal to -n."))
         end
         num_plus_one = div(trace+n, 2)
@@ -133,7 +124,6 @@ function random_unitary_hermitian(n::Integer; trace::Union{Integer,Nothing}=noth
     return m * d * m'
 end
 
-# This seems to work, but it's slow
 """
     random_special_unitary(n::Integer)
 
@@ -152,8 +142,8 @@ end
 """
     random_normal(n::Integer)
 
-Return a random normal matrix. Eigenvalues have
-normally distributed real and imaginary components
+Return a random `n`x`n` normal matrix `U * D * U'`, where `U` is Haar-random
+and `D` is diagonal. The real and imaginary parts of the eigenvalues are normally distributed.
 """
 function random_normal(n::Integer)
     eigvals = randn(ComplexF64, n)
@@ -161,7 +151,6 @@ function random_normal(n::Integer)
     U * Diagonal(eigvals) * U'
 end
 
-# Use a Caley Transform (see wikipedia)
 """
     random_orthogonal(n::Integer)
 

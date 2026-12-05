@@ -7,7 +7,6 @@ export ⊗
 
 const ⊗ = kron
 
-# FIXME: I think I copied this from somewhere. Probably get rid of it.
 """
     flipbit(x)
 
@@ -27,13 +26,13 @@ swap(G) = SWAP * G * SWAP
     ket(bs::Integer...)
     ket(s::AbstractString)
 
-Return a vector representation the single-qubit computational basis state indexed by `b`, either `0` or `1`.
-This returns either `z0` or `z1`.
+Return a computational-basis state as a vector.
 
-Return the `length(bs)`-qubit computational basis state corresponding to bits `bs`.
-Each argument must be either `0` or `1`.
+- `ket(b)`: the single-qubit state `|b⟩`, where `b` is `0` or `1`. This returns `z0` or `z1`.
+- `ket(bs...)`: the `length(bs)`-qubit state `|b1 b2 ...⟩`. Each bit must be `0` or `1`.
+- `ket(s)`: the state labeled by the bitstring `s`, for example `ket("0110")`.
 
-Construct a computational-basis ket from bitstring `s`.
+The first bit is the most significant. So `ket(0, 1) == ket("01") == kron(z0, z1)`.
 """
 ket(b::Integer) = b == 0 ? z0 : b == 1 ? z1 : throw(DomainError(b))
 
@@ -49,6 +48,7 @@ function _ket_from_int_args(bs::Integer...)
     pos = 1
     n = length(bs)
     for (i, val) in enumerate(bs)
+        (val == 0 || val == 1) || throw(DomainError(val, "each bit must be 0 or 1"))
         pos += val << (n-i)
     end
     return _ket(pos, length(bs))
@@ -64,21 +64,21 @@ end
 """
     zeroket(n_qubits)
 
-Return the `n_qubits`-qubit zero ket.
+Return the `n_qubits`-qubit ket `|00…0⟩`.
 """
 zeroket(n_qubits::Integer) = _ket(1, n_qubits)
 
 """
     oneket(n_qubits)
 
-Return the `n_qubits`-qubit one ket.
+Return the `n_qubits`-qubit ket `|11…1⟩`.
 """
 oneket(n_qubits::Integer) = _ket(2^n_qubits, n_qubits)
 
 """
     ketbra(ket::AbstractVector, bra::LinearAlgebra.Adjoint)
 
-Return `ket * bra`. That is the matrix element `|ket><bra|`.
+Return `ket * bra`. That is, the operator `|ket⟩⟨bra|`.
 """
 ketbra(ket::AbstractVector, bra::LinearAlgebra.Adjoint) = ket * bra
 
@@ -109,7 +109,7 @@ Return `ketbra(ket, ket)`.
 proj(ket::AbstractVector) = ketbra(ket, ket)
 
 """
-    proj(ket::Integer)
+    proj(b::Integer)
 
 Return `proj(ket(b))`.
 """
@@ -118,11 +118,15 @@ proj(b::Integer) = proj(ket(b))
 """
     control(A::AbstractMatrix, n_control_bits=1)
 
-Return a controlled-`A` gate with `n_control_bits` control bits.
+Return a controlled-`A` gate with `n_control_bits` control qubits.
+
+The control qubits are the leading (most significant) qubits. `A` is applied
+if all control qubits are `1`. The dimension of `A` must be a power of 2.
 """
 function control(A::AbstractMatrix, n_control_bits=1)
     T = eltype(A)
     dA = checksquare(A)
+    ispow2(dA) || throw(DimensionMismatch("control: dimension of A must be a power of 2, got $dA"))
     nqubits = ILog2.ilog2(dA) + n_control_bits
     d = 2^nqubits
     controlled_A = zeros(T, (d, d))
