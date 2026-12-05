@@ -150,11 +150,14 @@ end
 function _R(θ, ϕ, sincosf)
     (s, c) = sincosf(θ/2)
     (sp, cp) = sincosf(ϕ)
-
-    m = Matrix{Complex{typeof(θ)}}(undef, 2, 2)
+    m21 = (-im*cp + sp) * s
+    m12 = (-im*cp - sp) * s
+    # Element type from the computed values, not from `θ`, which may be an integer.
+    T = promote_type(typeof(m21), typeof(m12), typeof(complex(c)))
+    m = Matrix{T}(undef, 2, 2)
     @inbounds m[1] = c
-    @inbounds m[2] = (-im*cp + sp) * s
-    @inbounds m[3] = (-im*cp - sp) * s
+    @inbounds m[2] = m21
+    @inbounds m[3] = m12
     @inbounds m[4] = c
     return m
 
