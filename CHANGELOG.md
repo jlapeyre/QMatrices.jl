@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.15.0
+
+### Breaking
+- Removed `flipbit`.
+- `random_unitary!` on a non-square matrix throws `DimensionMismatch` rather than `ErrorException`.
+- `E` with invalid indices throws `ArgumentError` rather than `ErrorException`.
+
+### Changed
+- `random_special_unitary` is now Haar-random on SU(n), and faster. Before, it returned
+  a special unitary matrix that was not the rescaled Haar-random unitary described in its docstring.
+- `random_unitary(T, n)` supports any `n` for any float type `T`, for example `Float32` and `BigFloat`.
+  Before, `T` other than `Float64` was supported only for `n == 2`.
+- `random_unitary!` accepts any `AbstractMatrix{<:Complex}`, not only `Matrix{ComplexF64}`.
+
+### Other
+- Re-enabled JET static analysis, in its own environment `test/jet` and its own CI job.
+
 ## v0.14.1
 
 Cleanup release. No breaking changes.
