@@ -104,7 +104,7 @@ end
     @test proj(1) == [0 0; 0 1]
     @test E(2, 1, 2) == [0 1; 0 0]
     @test E(2, 3, 2, 3) == [0 0 0; 0 0 1]
-    @test_throws ErrorException E(2, 3, 3)
+    @test_throws ArgumentError E(2, 3, 3)
 end
 
 @testset "Bell states" begin
