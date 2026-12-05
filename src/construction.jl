@@ -1,18 +1,11 @@
 import LinearAlgebra
 import ILog2
 
-export flipbit, control
+export control
 export swap, proj, ket, ketbra, zeroket, oneket
 export ⊗
 
 const ⊗ = kron
-
-"""
-    flipbit(x)
-
-Return `1` if `x` is `0` and vice versa.
-"""
-flipbit(x) = x == 1 ? zero(x) : one(x)
 
 """
     swap(G::AbstractMatrix)
