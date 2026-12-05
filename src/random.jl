@@ -50,13 +50,22 @@ function _random_unitary_2x2!(a::AbstractMatrix{Complex{T}}) where T
     return a
 end
 
-# Fill `A` with standard complex normal samples.
-_randn!(A::AbstractMatrix{<:Union{ComplexF32, ComplexF64}}) = Random.randn!(A)
+# Fill `A` with standard normal samples.
+_randn!(A::AbstractArray{<:Union{Float32, Float64, ComplexF32, ComplexF64}}) = Random.randn!(A)
+
+# Fallback for real element types for which `randn` may be missing, e.g. `BigFloat`
+# before Julia 1.9. Box-Muller transform.
+function _randn!(A::AbstractArray{T}) where T <: AbstractFloat
+    for i in eachindex(A)
+        @inbounds A[i] = sqrt(-2 * log(1 - rand(T))) * cos(2 * T(pi) * rand(T))
+    end
+    return A
+end
 
 # Fallback for element types for which `randn` may be missing, e.g. `Complex{BigFloat}`
 # before Julia 1.9. If `r^2` is exponentially distributed with mean 1, and the phase is
 # uniform, then `r * cis(phase)` is standard complex normal.
-function _randn!(A::AbstractMatrix{Complex{T}}) where T
+function _randn!(A::AbstractArray{Complex{T}}) where T
     for i in eachindex(A)
         @inbounds A[i] = sqrt(-log(1 - rand(T))) * cis(2 * T(pi) * rand(T))
     end
@@ -76,8 +85,10 @@ end
 # Note: exp(im*θ*U) has det=1 if U is Hermitian, unitary, with trace 0.
 """
     random_unitary_hermitian(n::Integer; trace=nothing)
+    random_unitary_hermitian(::Type{T}, n::Integer; trace=nothing) where T <: AbstractFloat
 
-Return a random `n`x`n` Hermitian unitary matrix. That is, `U * D * U'`, where `U` is
+Return a random `n`x`n` Hermitian unitary matrix with elements of type `Complex{T}`.
+The default `T` is `Float64`. That is, `U * D * U'`, where `U` is
 Haar-random and `D` is diagonal with entries `±1`. The result is Hermitian only up to
 floating-point error; wrap it in `LinearAlgebra.Hermitian` if you need exact symmetry.
 
@@ -88,14 +99,18 @@ If `trace` is an integer, then exactly `(n + trace) / 2` of the entries of `D` a
 `trace` must satisfy `-n <= trace <= n`, and have the same parity as `n`.
 """
 function random_unitary_hermitian(n::Integer; trace::Union{Integer,Nothing}=nothing)
+    return random_unitary_hermitian(Float64, n; trace=trace)
+end
+
+function random_unitary_hermitian(::Type{T}, n::Integer; trace::Union{Integer,Nothing}=nothing) where T <: AbstractFloat
     if n < 0
         throw(DomainError(n, "n must be non-negative"))
     end
-    m = random_unitary(n)
+    m = random_unitary(T, n)
     # Unitaries have eigvals with modulus 1. Hermitian means real eigvals.
     # So they must be all +-1
     if isnothing(trace)
-        d = LinearAlgebra.diagm([rand(Bool) ? -1 : 1 for i in 1:n])
+        d = Diagonal([rand(Bool) ? -one(T) : one(T) for i in 1:n])
     else
         if ! iseven(trace + n)
             throw(ArgumentError("Requested trace must be of the same parity as matrix dimension n."))
@@ -104,43 +119,56 @@ function random_unitary_hermitian(n::Integer; trace::Union{Integer,Nothing}=noth
             throw(ArgumentError("Trace must be less than or equal to n and greater than or equal to -n."))
         end
         num_plus_one = div(trace+n, 2)
-        d = LinearAlgebra.diagm(Random.shuffle!([i<=num_plus_one ? 1 : -1 for i in 1:n]))
+        d = Diagonal(Random.shuffle!([i <= num_plus_one ? one(T) : -one(T) for i in 1:n]))
     end
     return m * d * m'
 end
 
 """
     random_special_unitary(n::Integer)
+    random_special_unitary(::Type{T}, n::Integer) where T <: AbstractFloat
 
-Return an `n`x`n` Haar-random special unitary matrix.
+Return an `n`x`n` Haar-random special unitary matrix with elements of type `Complex{T}`.
+The default `T` is `Float64`.
 
 This is computed by dividing a Haar-random unitary matrix `u` by an `n`th root of `det(u)`.
 """
-function random_special_unitary(n::Integer)
-    u = random_unitary(n)
-    return u ./ LinearAlgebra.det(u)^(1/n)
+random_special_unitary(n::Integer) = random_special_unitary(Float64, n)
+
+function random_special_unitary(::Type{T}, n::Integer) where T <: AbstractFloat
+    u = random_unitary(T, n)
+    u ./= LinearAlgebra.det(u)^(one(T) / n)
+    return u
 end
 
 """
     random_normal(n::Integer)
+    random_normal(::Type{T}, n::Integer) where T <: AbstractFloat
 
-Return a random `n`x`n` normal matrix `U * D * U'`, where `U` is Haar-random
-and `D` is diagonal. The real and imaginary parts of the eigenvalues are normally distributed.
+Return a random `n`x`n` normal matrix `U * D * U'` with elements of type `Complex{T}`,
+where `U` is Haar-random and `D` is diagonal. The default `T` is `Float64`.
+The real and imaginary parts of the eigenvalues are normally distributed.
 """
-function random_normal(n::Integer)
-    eigvals = randn(ComplexF64, n)
-    U = random_unitary(n)
-    U * Diagonal(eigvals) * U'
+random_normal(n::Integer) = random_normal(Float64, n)
+
+function random_normal(::Type{T}, n::Integer) where T <: AbstractFloat
+    eigvals = _randn!(Vector{Complex{T}}(undef, n))
+    U = random_unitary(T, n)
+    return U * Diagonal(eigvals) * U'
 end
 
 """
     random_orthogonal(n::Integer)
+    random_orthogonal(::Type{T}, n::Integer) where T <: AbstractFloat
 
-Return a Haar-random `n`x`n` real orthogonal matrix.
+Return a Haar-random `n`x`n` real orthogonal matrix with elements of type `T`.
+The default `T` is `Float64`.
 """
-function random_orthogonal(n::Integer)
-    Q, R = LinearAlgebra.qr(randn(n,n))
-    return Q * LinearAlgebra.Diagonal(sign.(LinearAlgebra.diag(R)))
+random_orthogonal(n::Integer) = random_orthogonal(Float64, n)
+
+function random_orthogonal(::Type{T}, n::Integer) where T <: AbstractFloat
+    Q, R = LinearAlgebra.qr(_randn!(Matrix{T}(undef, n, n)))
+    return Q * Diagonal(sign.(LinearAlgebra.diag(R)))
 end
 
 # Probably not Haar random

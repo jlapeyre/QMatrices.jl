@@ -99,6 +99,13 @@ Return `ketbra(ket(bits1...), ket(bits2...))`. For example, `ketbra((0, 1), (1, 
 ketbra(ket1::Tuple, ket2::Tuple) = ketbra(ket(ket1...), ket(ket2...))
 
 """
+    ketbra(s1::AbstractString, s2::AbstractString)
+
+Return `ketbra(ket(s1), ket(s2))`. For example, `ketbra("01", "11")` is `|01⟩⟨11|`.
+"""
+ketbra(s1::AbstractString, s2::AbstractString) = ketbra(ket(s1), ket(s2))
+
+"""
     ketbra(b0::Integer, b1::Integer)
 
 Return `ketbra(ket(b0), ket(b1))`.
@@ -118,10 +125,14 @@ proj(ket::AbstractVector) = ketbra(ket, ket)
 
 """
     proj(b::Integer)
+    proj(bs::Integer...)
+    proj(s::AbstractString)
 
-Return `proj(ket(b))`.
+Return the projector onto a computational-basis state, `proj(ket(b))`, `proj(ket(bs...))`, or
+`proj(ket(s))`. For example, `proj(0, 1) == proj("01")` is `|01⟩⟨01|`. See [`ket`](@ref).
 """
-proj(b::Integer) = proj(ket(b))
+proj(b0::Integer, bs::Integer...) = proj(ket(b0, bs...))
+proj(s::AbstractString) = proj(ket(s))
 
 """
     control(A::AbstractMatrix, n_control_bits=1)

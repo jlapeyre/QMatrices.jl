@@ -7,7 +7,7 @@ const XX_ = kron(X, X); const YY_ = kron(Y, Y); const ZZ_ = kron(Z, Z)
 const XZ_ = kron(X, Z); const ZX_ = kron(Z, X)
 
 @testset "Fixed gates are unitary" begin
-    for m in (I2, X, Y, Z, H, S, T, SX, SWAP, iSWAP, ECR, magic_basis,
+    for m in (I2, X, Y, Z, H, S, T, SX, Sdg, Tdg, SXdg, SWAP, iSWAP, ECR, magic_basis,
               CX, CY, CZ, CH, CCX, CCY, CCZ, CCH, CSWAP,
               comp_to_bell, bell_to_comp, XX, YH, IZ)
         @test isunitary(m)
@@ -16,9 +16,18 @@ end
 
 @testset "Fixed gate relations" begin
     @test S ≈ T^2
+    # Inverses are exact
+    @test Sdg == S' && Tdg == T' && SXdg == SX'
+    @test eltype(Sdg) == eltype(S) && eltype(Tdg) == eltype(T) && eltype(SXdg) == eltype(SX)
     @test SX^2 ≈ X
     @test H * Z * H ≈ X
     @test bell_to_comp * comp_to_bell ≈ I
+    # ECR follows the package convention: the first qubit is the control-like qubit
+    @test ECR ≈ (kron(X, I2) - kron(Y, X)) / sqrt(2)
+    @test ECR ≈ RZX(-π/4) * kron(X, I2) * RZX(π/4)
+    @test ECR ≈ ECR' && ECR * ECR ≈ I
+    # Qiskit's matrix, whose first qubit is least significant
+    @test swap(ECR) ≈ [0 1 0 im; 1 0 -im 0; 0 im 0 1; -im 0 1 0] / sqrt(2)
     @test XY == kron(X, Y)
     @test II == kron(I2, I2)
     @test X * plus ≈ plus && X * minus ≈ -minus
@@ -32,6 +41,7 @@ end
         @test RY(θ) ≈ exp(-im * θ / 2 * Y)
         @test RZ(θ) ≈ exp(-im * θ / 2 * Z)
         @test RXX(θ) ≈ exp(-im * θ / 2 * XX_)
+        @test RYY(θ) ≈ exp(-im * θ / 2 * YY_)
         @test RZZ(θ) ≈ exp(-im * θ / 2 * ZZ_)
         @test RXZ(θ) ≈ exp(-im * θ / 2 * XZ_)
         @test RZX(θ) ≈ exp(-im * θ / 2 * ZX_)
@@ -49,6 +59,7 @@ end
         @test RYpi(z) ≈ RY(π * z)
         @test RZpi(z) ≈ RZ(π * z)
         @test RXXpi(z) ≈ RXX(π * z)
+        @test RYYpi(z) ≈ RYY(π * z)
         @test RZZpi(z) ≈ RZZ(π * z)
         @test RXZpi(z) ≈ RXZ(π * z)
         @test RZXpi(z) ≈ RZX(π * z)
@@ -69,6 +80,13 @@ end
     @test det(Ualt(θ, ϕ, λ)) ≈ 1
     @test Ualtpi(θ, ϕ, λ) ≈ Ualt(π * θ, π * ϕ, π * λ)
     @test U2(ϕ, λ) ≈ U(π / 2, ϕ, λ)
+    @test Upi(θ, ϕ, λ) ≈ U(π * θ, π * ϕ, π * λ)
+    @test U2pi(ϕ, λ) ≈ U2(π * ϕ, π * λ)
+    # Exact for half-integers
+    @test Upi(1, 0, 1//2) == [0 -im; 1 0]
+    @test U2pi(0, 1) == [1 1; 1 -1] / sqrt(2)
+    @test eltype(Upi(1, 0, 0)) == ComplexF64
+    @test eltype(U2pi(0.5f0, 0.5f0)) == ComplexF32
 end
 
 @testset "Integer arguments" begin
@@ -84,7 +102,7 @@ end
     # RZZ and RZZpi returned Complex{Rational} for Rational θ
     @test eltype(RZZpi(1//2)) == ComplexF64
     @test RZZpi(1//2) ≈ RZZ(π / 2)
-    for f in (RX, RXpi, RZ, RZpi, Rphi, Rphipi, RXX, RXXpi, RXZ, RXZpi, RZX, RZXpi, RZZ, RZZpi, RXXYY, RXXYYpi)
+    for f in (RX, RXpi, RZ, RZpi, Rphi, Rphipi, RXX, RXXpi, RYY, RYYpi, RXZ, RXZpi, RZX, RZXpi, RZZ, RZZpi, RXXYY, RXXYYpi)
         @test eltype(f(0.3f0)) == ComplexF32
         @test eltype(f(0.3)) == ComplexF64
         @test eltype(f(big(0.3))) == Complex{BigFloat}
@@ -128,6 +146,13 @@ end
     @test ketbra(0, 1) == [0 1; 0 0]
     @test ketbra((0, 1), (1, 0)) == ket(0, 1) * ket(1, 0)'
     @test proj(1) == [0 0; 0 1]
+    @test proj(0, 1) == proj("01") == ket(0, 1) * ket(0, 1)'
+    @test proj(1, 1, 0) == proj("110") == proj(ket(1, 1, 0))
+    @test_throws DomainError proj(0, 2)
+    @test_throws ArgumentError proj("+1")
+    @test ketbra("01", "11") == ketbra((0, 1), (1, 1)) == ket(0, 1) * ket(1, 1)'
+    @test ketbra("1", "0") == ketbra(1, 0)
+    @test size(ketbra("01", "1")) == (4, 2)
     @test E(2, 1, 2) == [0 1; 0 0]
     @test E(2, 3, 2, 3) == [0 0 0; 0 0 1]
     @test_throws ArgumentError E(2, 3, 3)
@@ -171,6 +196,7 @@ end
 @testset "compose" begin
     @test compose("XYZ") ≈ X * Y * Z
     @test compose("HZH") ≈ X
+    @test compose("IXI") ≈ X
     @test compose("") ≈ I
     @test compose("TT") ≈ S
     @test compose("W") ≈ cispi(1/4) * I2
@@ -220,4 +246,25 @@ end
     @test_throws ArgumentError random_unitary_hermitian(4; trace = 6)
     @test_throws ArgumentError random_unitary_hermitian(4; trace = -6)
     @test_throws DomainError random_unitary_hermitian(-1)
+end
+
+@testset "random with element type" begin
+    for T in (Float32, Float64, BigFloat), n in (1, 2, 4)
+        tol = 100 * eps(T)
+        u = random_special_unitary(T, n)
+        @test eltype(u) == Complex{T}
+        @test isapprox(u * u', I; atol = tol)
+        @test isapprox(det(u), 1; atol = tol)
+        h = random_unitary_hermitian(T, n)
+        @test eltype(h) == Complex{T}
+        @test isapprox(h * h', I; atol = tol)
+        @test isapprox(h, h'; atol = tol)
+        iseven(n) && @test isapprox(real(tr(random_unitary_hermitian(T, n; trace = 0))), 0; atol = tol)
+        m = random_normal(T, n)
+        @test eltype(m) == Complex{T}
+        @test isapprox(m * m', m' * m; atol = 1000 * eps(T))
+        o = random_orthogonal(T, n)
+        @test eltype(o) == T
+        @test isapprox(o * o', I; atol = tol)
+    end
 end
