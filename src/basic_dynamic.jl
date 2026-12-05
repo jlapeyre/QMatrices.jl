@@ -118,14 +118,15 @@ const iSWAP = [1 0  0  0
 """
     ECR
 
-The echoed cross-resonance gate, `(I2 ⊗ X - X ⊗ Y) / √2`.
+The echoed cross-resonance gate, `(X ⊗ I2 - Y ⊗ X) / √2`.
 
-This is the same matrix as Qiskit's `ECRGate`. Qiskit orders qubits with the first qubit least significant,
-but here the first qubit is most significant. So the qubit that plays the role of control,
-on which the `Z` in the cross-resonance interaction acts, is the second qubit here.
-That is, `ECR ≈ RXZ(-π/4) * (I2 ⊗ X) * RXZ(π/4)`.
+The first qubit plays the role of control: the `Z` in the cross-resonance interaction acts on it.
+`ECR ≈ RZX(-π/4) * (X ⊗ I2) * RZX(π/4)`. That is, apply `RZX(π/4)`, then `X` on the first qubit,
+then `RZX(-π/4)`.
+
+Qiskit orders qubits with the first qubit least significant. So Qiskit's `ECRGate` matrix is `swap(ECR)`.
 """
-const ECR = (1/sqrt(2)) * (kron(I2, X) - kron(X, Y))
+const ECR = (1/sqrt(2)) * (kron(X, I2) - kron(Y, X))
 
 """
     magic_basis

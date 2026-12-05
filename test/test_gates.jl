@@ -19,6 +19,12 @@ end
     @test SX^2 ≈ X
     @test H * Z * H ≈ X
     @test bell_to_comp * comp_to_bell ≈ I
+    # ECR follows the package convention: the first qubit is the control-like qubit
+    @test ECR ≈ (kron(X, I2) - kron(Y, X)) / sqrt(2)
+    @test ECR ≈ RZX(-π/4) * kron(X, I2) * RZX(π/4)
+    @test ECR ≈ ECR' && ECR * ECR ≈ I
+    # Qiskit's matrix, whose first qubit is least significant
+    @test swap(ECR) ≈ [0 1 0 im; 1 0 -im 0; 0 im 0 1; -im 0 1 0] / sqrt(2)
     @test XY == kron(X, Y)
     @test II == kron(I2, I2)
     @test X * plus ≈ plus && X * minus ≈ -minus
