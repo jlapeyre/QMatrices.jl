@@ -61,4 +61,5 @@ See the docstrings for details. Type `?QMatrices` at the REPL for a summary.
   Each has a `pi` variant, such as `RXpi` and `Upi`, which takes angles in units of `π`.
 - **Other matrices**: spin-1 matrices `S1x, S1y, S1z`; `magic_basis`; `comp_to_bell, bell_to_comp`; `bell_proj`
 - **Construction**: `ket, zeroket, oneket, ketbra, proj, E, control, swap, compose, bell_diag, ⊗`
-- **Random matrices**: `random_unitary, random_unitary!, random_special_unitary, random_unitary_hermitian, random_normal, random_orthogonal`
+- **Random matrices**: `random_unitary, random_unitary!, random_special_unitary, random_unitary_hermitian, random_normal, random_orthogonal`.
+  Each accepts an optional element type, for example `random_unitary(Float32, 4)`.
