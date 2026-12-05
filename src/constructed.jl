@@ -55,9 +55,11 @@ const bell_proj = proj.(_bells)
 """
     bell(a, b)
 
-Return the Bell state ``b_{a,b}``. `a` and `b` take values `0` and `1`.
+Return the Bell state `bab`, for example `bell(0, 1) === b01`. `a` and `b` must be `0` or `1`.
 """
 function bell(a, b)
+    (a == 0 || a == 1) || throw(DomainError(a, "bell: a must be 0 or 1"))
+    (b == 0 || b == 1) || throw(DomainError(b, "bell: b must be 0 or 1"))
     return _bells[2*a + b + 1]
 end
 

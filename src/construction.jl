@@ -124,6 +124,7 @@ The control qubits are the leading (most significant) qubits. `A` is applied
 if all control qubits are `1`. The dimension of `A` must be a power of 2.
 """
 function control(A::AbstractMatrix, n_control_bits=1)
+    n_control_bits >= 0 || throw(DomainError(n_control_bits, "control: n_control_bits must be non-negative"))
     T = eltype(A)
     dA = checksquare(A)
     ispow2(dA) || throw(DimensionMismatch("control: dimension of A must be a power of 2, got $dA"))

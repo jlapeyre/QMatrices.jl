@@ -125,6 +125,10 @@ end
         @test comp_to_bell * ket(a, b) ≈ bell(a, b)
         @test CX * kron(H, I2) * ket(a, b) ≈ bell(a, b)
     end
+    # Out-of-range arguments returned a wrong state, for example bell(0, 2) === b10
+    @test_throws DomainError bell(0, 2)
+    @test_throws DomainError bell(-1, 2)
+    @test_throws DomainError bell(2, 0)
     @test sum(bell_proj) ≈ I
     @test bell_diag(1, 0, 0, 0) ≈ proj(b00)
     @test tr(bell_diag(0.1, 0.2, 0.3, 0.4)) ≈ 1
@@ -138,6 +142,8 @@ end
     @test size(control(X, 3)) == (16, 16)
     @test_throws DimensionMismatch control(ones(3, 3))
     @test_throws DimensionMismatch control(ones(2, 3))
+    @test control(X, 0) == X
+    @test_throws DomainError control(X, -1)
 end
 
 @testset "swap" begin
