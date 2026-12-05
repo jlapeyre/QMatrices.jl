@@ -8,7 +8,7 @@ Everything is a plain `Matrix` or `Vector`. The first qubit is the most signific
 - Single-qubit gates: `I2` (the 2x2 identity), `X, Y, Z` (Pauli), `H` (Hadamard), `S, T, SX`
 - Multi-qubit gates: `SWAP, iSWAP, ECR`; controlled gates `CX, CY, CZ, CH, CCX, CCY, CCZ, CCH, CSWAP`;
   `AB = A ⊗ B` for all `A, B` in `I, X, Y, Z, H`, for example `XZ` and `IH`
-- Parametric gates: `RX, RY, RZ, RXX, RZZ, RXZ, RZX, RXXYY, R, Rphi, U, Ualt, U2`, and `pi` variants
+- Parametric gates: `RX, RY, RZ, RXX, RYY, RZZ, RXZ, RZX, RXXYY, R, Rphi, U, Ualt, U2`, and `pi` variants
   `RXpi`, etc., which take angles in units of `π`
 - Other matrices: spin-1 matrices `S1x, S1y, S1z`; `magic_basis`; `comp_to_bell, bell_to_comp`; `bell_proj`
 - Construction: `ket, zeroket, oneket, ketbra, proj, E, control, swap, compose, bell_diag, ⊗`
@@ -29,6 +29,7 @@ export I2, H, CH, CCH, S, T,
     RY, RYpi,
     RZ, RZpi,
     RXX, RXXpi,
+    RYY, RYYpi,
     RXZ, RXZpi,
     RZX, RZXpi,
     RZZ, RZZpi,

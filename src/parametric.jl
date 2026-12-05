@@ -276,6 +276,41 @@ function _RXX(θ, sincosf)
 end
 
 """
+    RYY(θ)
+
+The ``R_{YY}`` gate, `exp(-im * θ/2 * Y ⊗ Y)`.
+"""
+function RYY(θ)
+    _RYY(θ, sincos)
+end
+
+"""
+    RYYpi(θ)
+
+The ``R_{YY}`` gate with `θ` given as a multiple of `π`:
+`exp(-im * π * θ/2 * Y ⊗ Y)`.
+"""
+function RYYpi(θ)
+    _RYY(θ, sincospi)
+end
+
+# Y ⊗ Y is antidiagonal with entries -1, 1, 1, -1
+function _RYY(θ, sincosf)
+    (s_a, c) = sincosf(θ / 2)
+    s = -im * s_a
+    z = zero(θ)
+    m = zeros(promote_type(typeof(c), typeof(s), typeof(z)), 4, 4)
+    @inbounds for i in 1:4
+        m[i, i] = c
+    end
+    @inbounds m[4, 1] = -s
+    @inbounds m[3, 2] = s
+    @inbounds m[2, 3] = s
+    @inbounds m[1, 4] = -s
+    return m
+end
+
+"""
     RXXYY(θ)
 
 The ``R_{XX+YY}`` gate, `exp(-im * θ/2 * (X ⊗ X + Y ⊗ Y))`.

@@ -38,6 +38,7 @@ end
         @test RY(θ) ≈ exp(-im * θ / 2 * Y)
         @test RZ(θ) ≈ exp(-im * θ / 2 * Z)
         @test RXX(θ) ≈ exp(-im * θ / 2 * XX_)
+        @test RYY(θ) ≈ exp(-im * θ / 2 * YY_)
         @test RZZ(θ) ≈ exp(-im * θ / 2 * ZZ_)
         @test RXZ(θ) ≈ exp(-im * θ / 2 * XZ_)
         @test RZX(θ) ≈ exp(-im * θ / 2 * ZX_)
@@ -55,6 +56,7 @@ end
         @test RYpi(z) ≈ RY(π * z)
         @test RZpi(z) ≈ RZ(π * z)
         @test RXXpi(z) ≈ RXX(π * z)
+        @test RYYpi(z) ≈ RYY(π * z)
         @test RZZpi(z) ≈ RZZ(π * z)
         @test RXZpi(z) ≈ RXZ(π * z)
         @test RZXpi(z) ≈ RZX(π * z)
@@ -90,7 +92,7 @@ end
     # RZZ and RZZpi returned Complex{Rational} for Rational θ
     @test eltype(RZZpi(1//2)) == ComplexF64
     @test RZZpi(1//2) ≈ RZZ(π / 2)
-    for f in (RX, RXpi, RZ, RZpi, Rphi, Rphipi, RXX, RXXpi, RXZ, RXZpi, RZX, RZXpi, RZZ, RZZpi, RXXYY, RXXYYpi)
+    for f in (RX, RXpi, RZ, RZpi, Rphi, Rphipi, RXX, RXXpi, RYY, RYYpi, RXZ, RXZpi, RZX, RZXpi, RZZ, RZZpi, RXXYY, RXXYYpi)
         @test eltype(f(0.3f0)) == ComplexF32
         @test eltype(f(0.3)) == ComplexF64
         @test eltype(f(big(0.3))) == Complex{BigFloat}
