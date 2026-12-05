@@ -239,3 +239,24 @@ end
     @test_throws ArgumentError random_unitary_hermitian(4; trace = -6)
     @test_throws DomainError random_unitary_hermitian(-1)
 end
+
+@testset "random with element type" begin
+    for T in (Float32, Float64, BigFloat), n in (1, 2, 4)
+        tol = 100 * eps(T)
+        u = random_special_unitary(T, n)
+        @test eltype(u) == Complex{T}
+        @test isapprox(u * u', I; atol = tol)
+        @test isapprox(det(u), 1; atol = tol)
+        h = random_unitary_hermitian(T, n)
+        @test eltype(h) == Complex{T}
+        @test isapprox(h * h', I; atol = tol)
+        @test isapprox(h, h'; atol = tol)
+        iseven(n) && @test isapprox(real(tr(random_unitary_hermitian(T, n; trace = 0))), 0; atol = tol)
+        m = random_normal(T, n)
+        @test eltype(m) == Complex{T}
+        @test isapprox(m * m', m' * m; atol = 1000 * eps(T))
+        o = random_orthogonal(T, n)
+        @test eltype(o) == T
+        @test isapprox(o * o', I; atol = tol)
+    end
+end
