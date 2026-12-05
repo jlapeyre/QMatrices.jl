@@ -124,7 +124,7 @@ function random_unitary_hermitian(n::Integer; trace::Union{Integer,Nothing}=noth
         if ! iseven(trace + n)
             throw(ArgumentError("Requested trace must be of the same parity as matrix dimension n."))
         end
-        if trace > n || trace < n
+        if trace > n || trace < -n
             throw(ArgumentError("Trace must be less than or equal to n and greater than or equal to -n."))
         end
         num_plus_one = div(trace+n, 2)
