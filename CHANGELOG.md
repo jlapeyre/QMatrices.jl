@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.16.0
+
+### Breaking
+- `ECR` now follows the package convention that the first qubit is most significant.
+  It is `(X ⊗ I2 - Y ⊗ X) / √2`, and the first qubit plays the role of control.
+  Before, `ECR` was Qiskit's matrix, in which that qubit is the second one.
+  The old matrix is `swap(ECR)`.
+
+### Added
+- `RYY` and `RYYpi`.
+- `Upi` and `U2pi`. Every parametric gate now has a `pi` variant.
+- Inverse gates `Sdg`, `Tdg`, and `SXdg`.
+- `random_special_unitary`, `random_unitary_hermitian`, `random_normal`, and `random_orthogonal`
+  accept an element type, like `random_unitary`. For example `random_orthogonal(BigFloat, 4)`.
+- `proj(bs::Integer...)` and `proj(s::AbstractString)`, matching `ket`. For example `proj(0, 1) == proj("01")`.
+- `ketbra(s1::AbstractString, s2::AbstractString)`. For example `ketbra("01", "11")`.
+- `compose` recognizes `I`.
+
 ## v0.15.1
 
 Bug fixes, performance, and documentation. No intended breaking changes, but some invalid
