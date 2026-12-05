@@ -14,7 +14,7 @@ F Mezzadri, arXiv:math-ph/0609050
 """
 function random_unitary(::Type{T}, n::Integer) where T <: AbstractFloat
     n == 2 && return _random_unitary_2x2(T)
-    throw(ArgumentError(lazy"Type '$T' supported only for 2x2 matrices"))
+    throw(ArgumentError("Type '$T' supported only for 2x2 matrices"))
 end
 
 function random_unitary(::Type{Float64}, n::Integer)
