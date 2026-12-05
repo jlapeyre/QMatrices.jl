@@ -3,9 +3,12 @@ export b00, b01, b10, b11, plus, minus, iplus, iminus
 export bell_proj, bell, bell_diag, comp_to_bell, bell_to_comp
 
 """
-    E(n::Integer, m::Integer=n, a::Integer, b::Integer)
+    E(n::Integer, m::Integer, a::Integer, b::Integer)
+    E(n::Integer, a::Integer, b::Integer)
 
-Computational-basis vectors of `n`x`m` matrices.
+Return the `n`x`m` matrix with a `1` in position `(a, b)` and zeros
+elsewhere. That is, a computational-basis element of the space of `n`x`m` matrices.
+If `m` is omitted, it is equal to `n`.
 """
 function E(n::Integer, m::Integer, a::Integer, b::Integer)
     (1 <= a <= n && 1 <= b <= m) || error("E: Invalid indices, violate 1 <= $a <= $n && 1 <= $b <= $m")
@@ -22,7 +25,14 @@ E(n::Integer, a::Integer, b::Integer) = E(n, n, a, b)
 """
     b00, b01, b10, b11
 
-Bell states.
+The Bell states `bab = (|0b⟩ + (-1)^a |1b̄⟩) / √2`, where `b̄` is the complement of `b`.
+
+- `b00 = (|00⟩ + |11⟩) / √2`
+- `b01 = (|01⟩ + |10⟩) / √2`
+- `b10 = (|00⟩ - |11⟩) / √2`
+- `b11 = (|01⟩ - |10⟩) / √2`
+
+See also [`bell`](@ref).
 """
 const b00 = (ket(0, 0) + ket(1, 1)) / sqrt(2)
 const b10 = (ket(0, 0) - ket(1, 1)) / sqrt(2)
@@ -38,7 +48,7 @@ const _bells = (b00, b01, b10, b11)
 """
     bell_proj
 
-Tuple of four projectors onto Bell states.
+Tuple of the four projectors onto the Bell states `b00, b01, b10, b11`, in that order.
 """
 const bell_proj = proj.(_bells)
 
@@ -54,8 +64,8 @@ end
 """
     bell_diag(c0, c1, c2, c3)
 
-Return a Bell-diagonal state in the computational basis with
-the standard encoding.
+Return the Bell-diagonal operator `c0 * proj(b00) + c1 * proj(b01) + c2 * proj(b10) + c3 * proj(b11)`
+in the computational basis.
 """
 bell_diag(c0, c1, c2, c3) = sum((c0, c1, c2, c3) .* bell_proj)
 
@@ -63,19 +73,18 @@ bell_diag(c0, c1, c2, c3) = sum((c0, c1, c2, c3) .* bell_proj)
 """
     comp_to_bell
 
-Unitary transform from computational to Bell basis.
+Unitary transform from computational to Bell basis. Maps `ket(a, b)` to `bell(a, b)`.
 """
 const comp_to_bell = sum(bell(a,b) * ket(a,b)' for a in (0,1) for b in (0,1))
 
 """
     bell_to_comp
 
-Unitary transform from Bell to computational basis.
+Unitary transform from Bell to computational basis. The inverse of [`comp_to_bell`](@ref).
 """
 const bell_to_comp = collect(comp_to_bell')
 
 
-# FIXME: Highlighting of $cgate is broken
 # Controlled X, Y, Z, H with one and two control qubits
 for gate in (:X, :Y, :Z, :H)
     for n in 1:2
@@ -87,7 +96,8 @@ for gate in (:X, :Y, :Z, :H)
 """
    $($cgatestr)
 
-The controlled-`$($gatestr)` $($expl)
+The controlled-`$($gatestr)` $($expl) The control qubits are the leading (most significant) qubits.
+See [`control`](@ref).
 """
         const $cgate = control($gate, $n)
         end
@@ -101,8 +111,4 @@ end
 The controlled `SWAP` gate.
 """
 const CSWAP = control(SWAP)
-
-####
-#### Plus and minus states
-####
 

@@ -14,14 +14,19 @@ end
 """
     compose(gates::AbstractString; map=gate_from_name)
 
-Compose the gates in `gates` from right to left.
+Return the product of the single-qubit gates named by the characters in `gates`.
 
-`map` is a function mapping a character (or Symbol) to
-a dense matrix representation of the gate.
+The gates are applied from right to left, as in the usual operator notation.
+So `compose("XYZ") ≈ X * Y * Z`.
 
-### Examples:
+`map` is a function mapping a character to a 2x2 matrix representation of the gate.
+The default `map` recognizes `X`, `Y`, `Z`, `H`, `S`, `T`, and `W`, where `W` is the global phase
+`exp(im * π/4) * I2`. The default `map` does not recognize `SX`, which has more than one character.
+
+# Examples
 ```julia
-compose("XYZ")
+julia> compose("HZH") ≈ X
+true
 ```
 """
 function compose(gates::AbstractString; map=gate_from_name)

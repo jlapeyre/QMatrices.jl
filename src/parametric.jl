@@ -2,17 +2,15 @@
 #### Parametric gates
 ####
 
-# TODO!!
-# All the methods that construct a matrix with elements in place are insanely slow.
-# Instead allocate u matrix with undef elements and set them one by one.
-# This is also quite slow (not as slow) unless you explicitly set them one at a time with a literal
-# index. This is very unfortunate, but I don't know a way around it at the moment.
+# Performance note: building a small matrix with a literal like `[a b; c d]` is
+# slow compared to allocating with `undef` and then setting elements one at a time
+# using literal indices. Some functions below do the latter for this reason.
 
 """
     Rphi(ϕ)
 
-The phase shift gate ``R_ϕ``.
-This is equivalent to qiskit's `u1` gate.
+The phase shift gate ``R_ϕ = [1 0; 0 e^{iϕ}]``.
+This is equivalent to qiskit's `u1` (or `p`) gate.
 """
 function Rphi(ϕ)
     return [1 0; 0 cis(ϕ)]
@@ -39,7 +37,7 @@ end
 """
     U2(ϕ, λ)
 
-u2 gate. Need to put math definitions in here.
+Qiskit's `u2` gate. `U2(ϕ, λ) == U(π/2, ϕ, λ)`.
 """
 function U2(ϕ, λ)
     return [1 -cis(λ); cis(ϕ) cis(ϕ + λ)] / sqrt(2)
@@ -52,34 +50,65 @@ end
 #     return [c si; si c]
 # end
 
+"""
+    RX(θ)
+
+The rotation `exp(-im * θ/2 * X)`.
+"""
 function RX(θ)
     c = cos(θ/2)
     s = - im * sin(θ/2)
     return [c s; s c]
 end
 
+"""
+    RXpi(z)
+
+The rotation `RX(π * z)`. This is more accurate than `RX(π * z)` for some values of `z`, for
+example integers and half-integers.
+"""
 function RXpi(z)
     c = cospi(z/2)
     s = -im * sinpi(z/2)
     return [c s; s c]
 end
 
+"""
+    RY(θ)
+
+The rotation `exp(-im * θ/2 * Y)`.
+"""
 function RY(θ)
     c = cos(θ/2)
     s = sin(θ/2)
     return [c -s; s c]
 end
 
+"""
+    RYpi(z)
+
+The rotation `RY(π * z)`, computed more accurately for some values of `z`.
+"""
 function RYpi(z)
     c = cospi(z/2)
     s = sinpi(z/2)
     return [c -s; s c]
 end
 
+"""
+    RZ(θ)
+
+The rotation `exp(-im * θ/2 * Z)`.
+"""
 function RZ(θ)
     return [cis(-θ/2) 0; 0 cis(θ/2)]
 end
 
+"""
+    RZpi(z)
+
+The rotation `RZ(π * z)`, computed more accurately for some values of `z`.
+"""
 function RZpi(z)
     return [_exp_ipi(-z/2) 0; 0 _exp_ipi(z/2)]
 end
@@ -88,7 +117,7 @@ end
     Ualt(θ, ϕ, λ)
 
 Matrix from SU(2).
-Alternative parameterization.
+Alternative parameterization. This is `U(θ, ϕ, λ)` times the global phase `exp(-im * (ϕ + λ)/2)`.
 """
 function Ualt(θ, ϕ, λ)
     c = cos(θ/2)
@@ -109,8 +138,13 @@ end
 """
     U(θ, ϕ, λ)
 
-Matrix from SU(2). This is
-the same as qiskit's U or U3.
+Matrix from U(2). This is
+the same as qiskit's `U` or `u3` gate.
+
+```
+U(θ, ϕ, λ) = [cos(θ/2)            -exp(iλ) sin(θ/2)
+              exp(iϕ) sin(θ/2)    exp(i(ϕ+λ)) cos(θ/2)]
+```
 """
 function U(θ, ϕ, λ)
     c = cos(θ/2)
@@ -128,8 +162,8 @@ end
 """
     Ualtpi(θ, ϕ, λ)
 
-Matrix from SU(2), with `θ`, `ϕ`, and `λ` given as multiples of `π`.
-This is more accurate than `Ualt`.
+Equal to `Ualt(π*θ, π*ϕ, π*λ)`. That is, `θ`, `ϕ`, and `λ` are given as multiples of `π`.
+This is more accurate than `Ualt` for some values, for example integers and half-integers.
 """
 function Ualtpi(θ, ϕ, λ)
     c = cospi(θ/2)
@@ -187,7 +221,7 @@ end
 @doc raw"""
     Rpi(θ, ϕ)
 
-The R gate with θ and ϕ reduced by π. This is may be more accurate,
+The R gate with θ and ϕ given as multiples of π. This may be more accurate,
 for example with integral and half-integral multiples of π.
 ```math
 Rpi(\theta, \phi) = e^{-i \frac{\pi\theta}{2} (\cos{\pi\phi} x + \sin{\pi\phi} y)}
@@ -200,7 +234,7 @@ end
 """
     RXX(θ)
 
-The R_XX gate, `exp(-im θ / 2 X⊗X)`.
+The R_XX gate, `exp(-im * θ/2 * X⊗X)`.
 """
 function RXX(θ)
     _RXX(θ, sincos)
@@ -209,8 +243,8 @@ end
 """
     RXXpi(θ)
 
-The RXX gate scaled by π.
-`exp(-im θ /(2π) X⊗X)`.
+The RXX gate with `θ` given as a multiple of `π`:
+`exp(-im * π * θ/2 * X⊗X)`.
 """
 function RXXpi(θ)
     _RXX(θ, sincospi)
@@ -229,7 +263,7 @@ end
 """
     RXXYY(θ)
 
-The R_XXYY gate, `exp(-im θ / 2 (X⊗X + Y⊗Y))`.
+The R_XXYY gate, `exp(-im * θ/2 * (X⊗X + Y⊗Y))`.
 """
 function RXXYY(θ)
     _RXXYY(θ, cos, sin)
@@ -238,7 +272,7 @@ end
 """
     RXXYYpi(θ)
 
-The R_XXYY gate with `θ` scaled by `π`. `exp(-im * pi * θ / 2 * (X⊗X + Y⊗Y))`
+The R_XXYY gate with `θ` scaled by `π`. `exp(-im * π * θ/2 * (X⊗X + Y⊗Y))`
 """
 function RXXYYpi(θ)
     _RXXYY(θ, cospi, sinpi)
@@ -262,16 +296,16 @@ end
 """
     RXZ(θ)
 
-`exp(-im * θ / 2 X ⊗ Z)`
+`exp(-im * θ/2 * X ⊗ Z)`
 """
 function RXZ(θ)
     _RXZ(θ, cos, sin)
 end
 
 """
-    RXZ(θ)
+    RXZpi(θ)
 
-`exp(-im * θ / (2 π) X ⊗ Z)`
+`exp(-im * π * θ/2 * X ⊗ Z)`
 """
 function RXZpi(θ)
     _RXZ(θ, cospi, sinpi)
@@ -290,7 +324,7 @@ end
 """
     RZZ(θ)
 
-`exp(-im * θ/2 Z ⊗ Z)`
+`exp(-im * θ/2 * Z ⊗ Z)`
 """
 function RZZ(θ)
     _RZZ(θ, sincos)
@@ -299,7 +333,7 @@ end
 """
     RZZpi(θ)
 
-`exp(-im * pi * θ/2 Z ⊗ Z)`
+`exp(-im * π * θ/2 * Z ⊗ Z)`
 """
 function RZZpi(θ)
     _RZZ(θ, sincospi)
@@ -331,16 +365,16 @@ end
 """
     RZX(θ)
 
-`exp(-im * θ / 2 Z ⊗ X)`
+`exp(-im * θ/2 * Z ⊗ X)`
 """
 function RZX(θ)
     _RZX(θ, cos, sin)
 end
 
 """
-    RZX(θ)
+    RZXpi(θ)
 
-`exp(-im * θ / (2 π) X ⊗ Z)`
+`exp(-im * π * θ/2 * Z ⊗ X)`
 """
 function RZXpi(θ)
     _RZX(θ, cospi, sinpi)

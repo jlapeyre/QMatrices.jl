@@ -6,9 +6,9 @@ const iplus = (z0 + im * z1) / sqrt(2)
 const iminus = (z0 - im * z1) / sqrt(2)
 
 """
-    z0, z1, plus, minux, iplus, iminus
+    z0, z1, plus, minus, iplus, iminus
 
-The states |0>, |1>, |+⟩, |-⟩, |+i⟩, |-i⟩. These are eigenstates of the Pauli Z, X, and Y operators.
+The states |0⟩, |1⟩, |+⟩, |-⟩, |+i⟩, |-i⟩. These are eigenstates of the Pauli Z, X, and Y operators.
 
 - `z0` is the `+1` eigenvector, of the Pauli [`Z`](@ref) operator.
 - `z1` is the `-1` eigenvector, of the Pauli [`Z`](@ref) operator.
@@ -19,7 +19,7 @@ The states |0>, |1>, |+⟩, |-⟩, |+i⟩, |-i⟩. These are eigenstates of the 
 
 # Examples
 
-```jldoc-test
+```jldoctest
 julia> X * (0.1 * plus + 0.2 * minus) == (0.1 * plus - 0.2 * minus)
 true
 
@@ -74,18 +74,18 @@ const H = (1/sqrt(2)) * [1 1; 1 -1]
 """
     S
 
-The phase gate.
+The phase gate, `[1 0; 0 im]`. `S ≈ T^2`.
 """
 const S = [1 0; 0 im]
 
 """
     T
 
-The π/8 gate.
+The π/8 gate, `[1 0; 0 exp(im*π/4)]`.
 """
 const T = [1 0; 0 1/sqrt(2) * (1 + im)]
 # Following slightly less accurate.
-# Or better said; above T^2 - S == 0. But not for following
+# Or better said; above T^2 - S is smaller than for the following
 # const T = [1 0; 0 (cospi(1/4) + im * sinpi(1/4))]
 
 """
@@ -98,7 +98,6 @@ const SX = (1/2 * [1+im 1-im; 1-im 1+im])::Matrix{ComplexF64}
 """
     SWAP
 
-
 The 2-qubit `SWAP` gate.
 """
 const SWAP = [1 0 0 0
@@ -108,7 +107,6 @@ const SWAP = [1 0 0 0
 
 """
     iSWAP
-
 
 The 2-qubit `iSWAP` gate.
 """
@@ -125,9 +123,9 @@ Echoed cross-resonance gate.
 const ECR = (1/sqrt(2)) * (kron(I2, X) - kron(X, Y))
 
 """
-    Magic basis
+    magic_basis
 
-The matrix whose columns are the magic basis.
+The 4x4 unitary matrix whose columns are the magic basis vectors.
 """
 const magic_basis = (1 / sqrt(2)) *
     [1  0    0   im
