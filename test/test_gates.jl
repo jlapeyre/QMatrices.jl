@@ -146,6 +146,13 @@ end
     @test ketbra(0, 1) == [0 1; 0 0]
     @test ketbra((0, 1), (1, 0)) == ket(0, 1) * ket(1, 0)'
     @test proj(1) == [0 0; 0 1]
+    @test proj(0, 1) == proj("01") == ket(0, 1) * ket(0, 1)'
+    @test proj(1, 1, 0) == proj("110") == proj(ket(1, 1, 0))
+    @test_throws DomainError proj(0, 2)
+    @test_throws ArgumentError proj("+1")
+    @test ketbra("01", "11") == ketbra((0, 1), (1, 1)) == ket(0, 1) * ket(1, 1)'
+    @test ketbra("1", "0") == ketbra(1, 0)
+    @test size(ketbra("01", "1")) == (4, 2)
     @test E(2, 1, 2) == [0 1; 0 0]
     @test E(2, 3, 2, 3) == [0 0 0; 0 0 1]
     @test_throws ArgumentError E(2, 3, 3)
