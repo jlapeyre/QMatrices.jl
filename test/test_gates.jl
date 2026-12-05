@@ -97,6 +97,15 @@ end
     @test ket(1, 1, 0) == ket("110") == kron(z1, z1, z0)
     @test_throws DomainError ket(0, 2)
     @test_throws DomainError ket(-1, 0)
+    # `parse` accepted a sign and whitespace
+    @test_throws ArgumentError ket("+1")
+    @test_throws ArgumentError ket(" 1")
+    @test_throws ArgumentError ket("-1")
+    @test_throws ArgumentError ket("012")
+    @test_throws ArgumentError ket("")
+    # Shifting `Int8` overflowed
+    @test ket(Int8(1), 0, 0, 0, 0, 0, 0, 0, 0) == ket("100000000")
+    @test ket(true, false) == ket(1, 0)
     @test zeroket(3) == ket("000")
     @test oneket(3) == ket("111")
     @test ketbra(0, 1) == [0 1; 0 0]

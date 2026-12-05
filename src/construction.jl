@@ -42,15 +42,22 @@ function _ket_from_int_args(bs::Integer...)
     n = length(bs)
     for (i, val) in enumerate(bs)
         (val == 0 || val == 1) || throw(DomainError(val, "each bit must be 0 or 1"))
-        pos += val << (n-i)
+        # Convert to `Int` first. Shifting a narrow type, such as `Int8`, may overflow.
+        pos += Int(val) << (n-i)
     end
     return _ket(pos, length(bs))
 end
 
 # Example: ket("01101")
 function ket(s::AbstractString)
-    pos = parse(Int, s, base=2) + 1
+    # Check each character, because `parse` also accepts a sign and surrounding whitespace.
+    pos = 1
     n_qubits = length(s)
+    n_qubits > 0 || throw(ArgumentError("ket: empty bitstring"))
+    for (i, c) in enumerate(s)
+        (c == '0' || c == '1') || throw(ArgumentError("ket: bitstring must contain only '0' and '1', got $(repr(s))"))
+        pos += (c == '1') << (n_qubits - i)
+    end
     return _ket(pos, n_qubits)
 end
 
