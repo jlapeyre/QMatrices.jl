@@ -196,6 +196,7 @@ end
 @testset "compose" begin
     @test compose("XYZ") ≈ X * Y * Z
     @test compose("HZH") ≈ X
+    @test compose("IXI") ≈ X
     @test compose("") ≈ I
     @test compose("TT") ≈ S
     @test compose("W") ≈ cispi(1/4) * I2
