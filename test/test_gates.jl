@@ -7,7 +7,7 @@ const XX_ = kron(X, X); const YY_ = kron(Y, Y); const ZZ_ = kron(Z, Z)
 const XZ_ = kron(X, Z); const ZX_ = kron(Z, X)
 
 @testset "Fixed gates are unitary" begin
-    for m in (I2, X, Y, Z, H, S, T, SX, SWAP, iSWAP, ECR, magic_basis,
+    for m in (I2, X, Y, Z, H, S, T, SX, Sdg, Tdg, SXdg, SWAP, iSWAP, ECR, magic_basis,
               CX, CY, CZ, CH, CCX, CCY, CCZ, CCH, CSWAP,
               comp_to_bell, bell_to_comp, XX, YH, IZ)
         @test isunitary(m)
@@ -16,6 +16,9 @@ end
 
 @testset "Fixed gate relations" begin
     @test S ≈ T^2
+    # Inverses are exact
+    @test Sdg == S' && Tdg == T' && SXdg == SX'
+    @test eltype(Sdg) == eltype(S) && eltype(Tdg) == eltype(T) && eltype(SXdg) == eltype(SX)
     @test SX^2 ≈ X
     @test H * Z * H ≈ X
     @test bell_to_comp * comp_to_bell ≈ I

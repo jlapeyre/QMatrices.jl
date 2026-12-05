@@ -96,6 +96,27 @@ The square root of the `X` (or `NOT`) gate.
 const SX = (1/2 * [1+im 1-im; 1-im 1+im])::Matrix{ComplexF64}
 
 """
+    Sdg
+
+The inverse (adjoint) of the phase gate [`S`](@ref), `[1 0; 0 -im]`.
+"""
+const Sdg = [1 0; 0 -im]
+
+"""
+    Tdg
+
+The inverse (adjoint) of the π/8 gate [`T`](@ref), `[1 0; 0 exp(-im*π/4)]`.
+"""
+const Tdg = [1 0; 0 1/sqrt(2) * (1 - im)]
+
+"""
+    SXdg
+
+The inverse (adjoint) of [`SX`](@ref), the square root of `X`.
+"""
+const SXdg = (1/2 * [1-im 1+im; 1+im 1-im])::Matrix{ComplexF64}
+
+"""
     SWAP
 
 The 2-qubit `SWAP` gate.

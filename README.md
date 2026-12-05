@@ -54,7 +54,7 @@ true
 See the docstrings for details. Type `?QMatrices` at the REPL for a summary.
 
 - **States**: `z0, z1, plus, minus, iplus, iminus`; Bell states `b00, b01, b10, b11`, `bell(a, b)`
-- **Single-qubit gates**: `I2, X, Y, Z, H, S, T, SX`
+- **Single-qubit gates**: `I2, X, Y, Z, H, S, T, SX`, and inverses `Sdg, Tdg, SXdg`
 - **Multi-qubit gates**: `SWAP, iSWAP, ECR`, controlled gates `CX, CY, CZ, CH, CCX, CCY, CCZ, CCH, CSWAP`,
   and `AB = A ⊗ B` for all `A, B` in `I, X, Y, Z, H` (for example `XZ`, `IH`)
 - **Parametric gates**: `RX, RY, RZ, RXX, RYY, RZZ, RXZ, RZX, RXXYY, R, Rphi, U, Ualt, U2`.
