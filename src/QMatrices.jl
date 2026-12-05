@@ -2,40 +2,18 @@
     module QMatrices
 
 Plain-data matrices and vectors for quantum information.
+Everything is a plain `Matrix` or `Vector`. The first qubit is the most significant.
 
-- `I2`: 2q identity
-- `H`: Hadamard
-- `X, Y, Z`: Pauli matrices
-- `SX`: Square root of `X`
-- `AB`: A ⊗ B for all pairs of `I,X,Y,Z,H`
-
-Others, not yet organized
-```
-z0, z1, plus, minus, iplus, iminus,
-I2, CH, CCH, S, T,
-CX, CCX, CY, CCY, CZ, CCZ,
-SWAP, CSWAP, iSWAP, ECR,
-Rphi, Rphipi,
-RX, RXpi,
-RY, RYpi,
-RZ, RZpi,
-RXX, RXXpi,
-RXZ, RXZpi,
-RZX, RZXpi,
-RZZ, RZZpi,
-RXXYY, RXXYYpi,
-U, Ualt, Ualtpi, U2,
-R, Rpi,
-# Spin 1 matrices
-S1x, S1y, S1z,
-magic_basis,
-random_unitary,
-random_unitary!,
-random_special_unitary,
-random_unitary_hermitian,
-random_normal,
-random_orthogonal
-```
+- States: `z0, z1, plus, minus, iplus, iminus`; Bell states `b00, b01, b10, b11`, `bell`
+- Single-qubit gates: `I2` (the 2x2 identity), `X, Y, Z` (Pauli), `H` (Hadamard), `S, T, SX`
+- Multi-qubit gates: `SWAP, iSWAP, ECR`; controlled gates `CX, CY, CZ, CH, CCX, CCY, CCZ, CCH, CSWAP`;
+  `AB = A ⊗ B` for all `A, B` in `I, X, Y, Z, H`, for example `XZ` and `IH`
+- Parametric gates: `RX, RY, RZ, RXX, RZZ, RXZ, RZX, RXXYY, R, Rphi, U, Ualt, U2`, and `pi` variants
+  `RXpi`, etc., which take angles in units of `π`
+- Other matrices: spin-1 matrices `S1x, S1y, S1z`; `magic_basis`; `comp_to_bell, bell_to_comp`; `bell_proj`
+- Construction: `ket, zeroket, oneket, ketbra, proj, E, control, swap, compose, bell_diag, ⊗`
+- Random matrices: `random_unitary, random_unitary!, random_special_unitary, random_unitary_hermitian,
+  random_normal, random_orthogonal`
 """
 module QMatrices
 

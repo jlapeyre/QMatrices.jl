@@ -80,6 +80,23 @@ end
     @test RZZ(1) ≈ RZZ(1.0)
 end
 
+@testset "Element types" begin
+    # RZZ and RZZpi returned Complex{Rational} for Rational θ
+    @test eltype(RZZpi(1//2)) == ComplexF64
+    @test RZZpi(1//2) ≈ RZZ(π / 2)
+    for f in (RX, RXpi, RZ, RZpi, Rphi, Rphipi, RXX, RXXpi, RXZ, RXZpi, RZX, RZXpi, RZZ, RZZpi, RXXYY, RXXYYpi)
+        @test eltype(f(0.3f0)) == ComplexF32
+        @test eltype(f(0.3)) == ComplexF64
+        @test eltype(f(big(0.3))) == Complex{BigFloat}
+    end
+    @test eltype(RY(0.3f0)) == Float32
+    @test eltype(RYpi(1)) == Float64
+    @test eltype(U2(big(0.3), 0.2)) == Complex{BigFloat}
+    @test eltype(U2(0.3f0, 0.2f0)) == ComplexF32
+    # Divided by Float64 sqrt(2), so was accurate only to about 1e-17
+    @test U2(big(0.3), big(0.2)) ≈ U(big(π) / 2, big(0.3), big(0.2)) atol=1e-60
+end
+
 @testset "Spin-1" begin
     @test S1x * S1y - S1y * S1x ≈ im * S1z
     @test S1y * S1z - S1z * S1y ≈ im * S1x
@@ -97,6 +114,15 @@ end
     @test ket(1, 1, 0) == ket("110") == kron(z1, z1, z0)
     @test_throws DomainError ket(0, 2)
     @test_throws DomainError ket(-1, 0)
+    # `parse` accepted a sign and whitespace
+    @test_throws ArgumentError ket("+1")
+    @test_throws ArgumentError ket(" 1")
+    @test_throws ArgumentError ket("-1")
+    @test_throws ArgumentError ket("012")
+    @test_throws ArgumentError ket("")
+    # Shifting `Int8` overflowed
+    @test ket(Int8(1), 0, 0, 0, 0, 0, 0, 0, 0) == ket("100000000")
+    @test ket(true, false) == ket(1, 0)
     @test zeroket(3) == ket("000")
     @test oneket(3) == ket("111")
     @test ketbra(0, 1) == [0 1; 0 0]
@@ -116,6 +142,10 @@ end
         @test comp_to_bell * ket(a, b) ≈ bell(a, b)
         @test CX * kron(H, I2) * ket(a, b) ≈ bell(a, b)
     end
+    # Out-of-range arguments returned a wrong state, for example bell(0, 2) === b10
+    @test_throws DomainError bell(0, 2)
+    @test_throws DomainError bell(-1, 2)
+    @test_throws DomainError bell(2, 0)
     @test sum(bell_proj) ≈ I
     @test bell_diag(1, 0, 0, 0) ≈ proj(b00)
     @test tr(bell_diag(0.1, 0.2, 0.3, 0.4)) ≈ 1
@@ -129,6 +159,8 @@ end
     @test size(control(X, 3)) == (16, 16)
     @test_throws DimensionMismatch control(ones(3, 3))
     @test_throws DimensionMismatch control(ones(2, 3))
+    @test control(X, 0) == X
+    @test_throws DomainError control(X, -1)
 end
 
 @testset "swap" begin

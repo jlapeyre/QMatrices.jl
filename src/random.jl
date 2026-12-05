@@ -77,8 +77,9 @@ end
 """
     random_unitary_hermitian(n::Integer; trace=nothing)
 
-Return a random Hermitian, unitary matrix. That is, `U * D * U'`, where `U` is
-Haar-random and `D` is diagonal with entries `±1`.
+Return a random `n`x`n` Hermitian unitary matrix. That is, `U * D * U'`, where `U` is
+Haar-random and `D` is diagonal with entries `±1`. The result is Hermitian only up to
+floating-point error; wrap it in `LinearAlgebra.Hermitian` if you need exact symmetry.
 
 If `trace` is `nothing`, each diagonal entry of `D` is chosen independently and uniformly
 from `±1`. Note that this measure gives positive weight to each of the isolated points `±I`.
@@ -135,7 +136,7 @@ end
 """
     random_orthogonal(n::Integer)
 
-Return a Haar-random `n x n` orthogonal matrix.
+Return a Haar-random `n`x`n` real orthogonal matrix.
 """
 function random_orthogonal(n::Integer)
     Q, R = LinearAlgebra.qr(randn(n,n))

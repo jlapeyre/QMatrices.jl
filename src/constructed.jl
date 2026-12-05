@@ -8,7 +8,7 @@ export bell_proj, bell, bell_diag, comp_to_bell, bell_to_comp
 
 Return the `n`x`m` matrix with a `1` in position `(a, b)` and zeros
 elsewhere. That is, a computational-basis element of the space of `n`x`m` matrices.
-If `m` is omitted, it is equal to `n`.
+If `m` is omitted, it is equal to `n`. The element type is `Int8`.
 """
 function E(n::Integer, m::Integer, a::Integer, b::Integer)
     (1 <= a <= n && 1 <= b <= m) || throw(ArgumentError("E: invalid indices, require 1 <= $a <= $n and 1 <= $b <= $m"))
@@ -55,9 +55,13 @@ const bell_proj = proj.(_bells)
 """
     bell(a, b)
 
-Return the Bell state ``b_{a,b}``. `a` and `b` take values `0` and `1`.
+Return the Bell state `bab`, for example `bell(0, 1) === b01`. `a` and `b` must be `0` or `1`.
+
+This returns the constant itself, not a copy. Don't modify it.
 """
 function bell(a, b)
+    (a == 0 || a == 1) || throw(DomainError(a, "bell: a must be 0 or 1"))
+    (b == 0 || b == 1) || throw(DomainError(b, "bell: b must be 0 or 1"))
     return _bells[2*a + b + 1]
 end
 
@@ -94,7 +98,7 @@ for gate in (:X, :Y, :Z, :H)
         expl = n == 2 ? "gate with two control qubits." : "gate."
         @eval begin
 """
-   $($cgatestr)
+    $($cgatestr)
 
 The controlled-`$($gatestr)` $($expl) The control qubits are the leading (most significant) qubits.
 See [`control`](@ref).
@@ -108,7 +112,8 @@ end
 """
     CSWAP
 
-The controlled `SWAP` gate.
+The controlled-`SWAP` (Fredkin) gate. The control qubit is the first (most significant) qubit.
+See [`control`](@ref).
 """
 const CSWAP = control(SWAP)
 
