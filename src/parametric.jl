@@ -56,6 +56,18 @@ function U2(ϕ, λ)
     return m
 end
 
+"""
+    U2pi(ϕ, λ)
+
+Equal to `U2(π*ϕ, π*λ)`. That is, `ϕ` and `λ` are given as multiples of `π`.
+This is more accurate than `U2` for some values, for example integers and half-integers.
+"""
+function U2pi(ϕ, λ)
+    m = _mat2x2(1, -cispi(λ), cispi(ϕ), cispi(ϕ + λ))
+    m ./= sqrt(real(eltype(m))(2))
+    return m
+end
+
 # This does not appear any faster than computing each separately
 # function RXalt(θ)
 #     (s, c) = sincos(θ/2)
@@ -170,6 +182,20 @@ function U(θ, ϕ, λ)
     f10 = s * complex(cos(ϕ), sin(ϕ))
     f11 = c * complex(cfpl, sfpl)
     return _mat2x2(f00, f01, f10, f11)
+end
+
+"""
+    Upi(θ, ϕ, λ)
+
+Equal to `U(π*θ, π*ϕ, π*λ)`. That is, `θ`, `ϕ`, and `λ` are given as multiples of `π`.
+This is more accurate than `U` for some values, for example integers and half-integers.
+"""
+function Upi(θ, ϕ, λ)
+    (s, c) = sincospi(θ/2)
+    f01 = -s * cispi(λ)
+    f10 = s * cispi(ϕ)
+    f11 = c * cispi(ϕ + λ)
+    return _mat2x2(c, f01, f10, f11)
 end
 
 """

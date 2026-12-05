@@ -77,6 +77,13 @@ end
     @test det(Ualt(θ, ϕ, λ)) ≈ 1
     @test Ualtpi(θ, ϕ, λ) ≈ Ualt(π * θ, π * ϕ, π * λ)
     @test U2(ϕ, λ) ≈ U(π / 2, ϕ, λ)
+    @test Upi(θ, ϕ, λ) ≈ U(π * θ, π * ϕ, π * λ)
+    @test U2pi(ϕ, λ) ≈ U2(π * ϕ, π * λ)
+    # Exact for half-integers
+    @test Upi(1, 0, 1//2) == [0 -im; 1 0]
+    @test U2pi(0, 1) == [1 1; 1 -1] / sqrt(2)
+    @test eltype(Upi(1, 0, 0)) == ComplexF64
+    @test eltype(U2pi(0.5f0, 0.5f0)) == ComplexF32
 end
 
 @testset "Integer arguments" begin

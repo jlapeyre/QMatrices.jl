@@ -58,7 +58,7 @@ See the docstrings for details. Type `?QMatrices` at the REPL for a summary.
 - **Multi-qubit gates**: `SWAP, iSWAP, ECR`, controlled gates `CX, CY, CZ, CH, CCX, CCY, CCZ, CCH, CSWAP`,
   and `AB = A ⊗ B` for all `A, B` in `I, X, Y, Z, H` (for example `XZ`, `IH`)
 - **Parametric gates**: `RX, RY, RZ, RXX, RYY, RZZ, RXZ, RZX, RXXYY, R, Rphi, U, Ualt, U2`.
-  All but `U` and `U2` have `pi` variants, such as `RXpi` and `Ualtpi`.
+  Each has a `pi` variant, such as `RXpi` and `Upi`, which takes angles in units of `π`.
 - **Other matrices**: spin-1 matrices `S1x, S1y, S1z`; `magic_basis`; `comp_to_bell, bell_to_comp`; `bell_proj`
 - **Construction**: `ket, zeroket, oneket, ketbra, proj, E, control, swap, compose, bell_diag, ⊗`
 - **Random matrices**: `random_unitary, random_unitary!, random_special_unitary, random_unitary_hermitian, random_normal, random_orthogonal`
