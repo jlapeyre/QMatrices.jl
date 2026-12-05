@@ -9,18 +9,11 @@ import Random
 Return a Haar-random `n`x`n` unitary matrix with elements of type `Complex{T}`.
 The default `T` is `Float64`.
 
-Types other than `Float64` are supported only for `n` equal to two.
-
 # Reference
 F Mezzadri, arXiv:math-ph/0609050
 """
 function random_unitary(::Type{T}, n::Integer) where T <: AbstractFloat
-    n == 2 && return _random_unitary_2x2(T)
-    throw(ArgumentError("Type '$T' supported only for 2x2 matrices"))
-end
-
-function random_unitary(::Type{Float64}, n::Integer)
-    return n == 2 ? _random_unitary_2x2(Float64) : _random_unitary(n)
+    return random_unitary!(Matrix{Complex{T}}(undef, n, n))
 end
 
 function random_unitary(n::Integer)
@@ -28,63 +21,54 @@ function random_unitary(n::Integer)
 end
 
 """
-    random_unitary!(A::Matrix{ComplexF64})
+    random_unitary!(A::AbstractMatrix{<:Complex})
 
 Overwrite the square matrix `A` with a Haar-random unitary matrix and return `A`.
 """
-function random_unitary!(A::Matrix{ComplexF64})
-    dims = size(A)
-    if dims[1] != dims[2]
-        error("Expecting a square matrix")
-    end
-    n = dims[1]
+function random_unitary!(A::AbstractMatrix{<:Complex})
+    Base.require_one_based_indexing(A)
+    n = checksquare(A)
     return n == 2 ? _random_unitary_2x2!(A) : _random_unitary!(A)
 end
 
 """
-    _random_unitary_2x2(::Type{T})
+    _random_unitary_2x2!(a::AbstractMatrix{Complex{T}})
 
-Return a Haar-random 2x2 unitary matrix with elements of type `Complex{T}`.
+Overwrite the 2x2 matrix `a` with a Haar-random unitary matrix and return `a`.
 
-This function is 10 times faster than `_random_unitary(2)`.
+This is about 10 times faster than the general method for `n`x`n` matrices.
 """
-function _random_unitary_2x2(::Type{T}) where T
+function _random_unitary_2x2!(a::AbstractMatrix{Complex{T}}) where T
     sp_squared = rand(T) # sin^2(phi)
     sp = sqrt(sp_squared) # sin(phi)
     cp = sqrt(1 - sp_squared) # cos(phi)
     (alpha, beta, gamma) = T(2) * pi .* (rand(T), rand(T), rand(T))
-    return [cis(beta + alpha)    * cp  cis(gamma + alpha) * sp
-            -cis(-gamma + alpha) * sp  cis(-beta + alpha) * cp]
-end
-
-function _random_unitary_2x2!(a::Matrix{<:Complex})
-    size(a) == (2, 2) || throw(DimensionMismatch("Expecting a 2x2 complex matrix"))
-    # TODO: check for 1 based, or other layout checks
-    sp_squared = rand() # sin^2(phi)
-    sp = sqrt(sp_squared) # sin(phi)
-    cp = sqrt(1 - sp_squared) # cos(phi)
-    (alpha, beta, gamma) = 2pi .* (rand(), rand(), rand())
-    # Inbounds seems not to help
     @inbounds a[1,1] = cis(beta + alpha) * cp
-    @inbounds a[2,1] = cis(gamma + alpha) * sp
-    @inbounds a[1,2] = -cis(-gamma + alpha) * sp
+    @inbounds a[2,1] = -cis(-gamma + alpha) * sp
+    @inbounds a[1,2] = cis(gamma + alpha) * sp
     @inbounds a[2,2] = cis(-beta + alpha) * cp
     return a
+end
+
+# Fill `A` with standard complex normal samples.
+_randn!(A::AbstractMatrix{<:Union{ComplexF32, ComplexF64}}) = Random.randn!(A)
+
+# Fallback for element types for which `randn` may be missing, e.g. `Complex{BigFloat}`
+# before Julia 1.9. If `r^2` is exponentially distributed with mean 1, and the phase is
+# uniform, then `r * cis(phase)` is standard complex normal.
+function _randn!(A::AbstractMatrix{Complex{T}}) where T
+    for i in eachindex(A)
+        @inbounds A[i] = sqrt(-log(1 - rand(T))) * cis(2 * T(pi) * rand(T))
+    end
+    return A
 end
 
 # There ought to be a way to multiply by the diagonal to save operations.
 # But everything I try is more than an order of magnitude slower than
 # the naive/simple implementation.
-function _random_unitary(n::Integer)
-    z = randn(ComplexF64, n, n)
-    qr_fac = LinearAlgebra.qr(z)
-    ph = LinearAlgebra.diagm([x / abs(x) for x in LinearAlgebra.diag(qr_fac.R)])
-    return LinearAlgebra.mul!(z, qr_fac.Q, ph) # reuse storage in z for result
-end
-
 function _random_unitary!(A::AbstractMatrix)
-    Random.randn!(A)
-    qr_fac = LinearAlgebra.qr(A)
+    _randn!(A)
+    qr_fac = LinearAlgebra.qr(A) # This copies A, so we can reuse A for the result.
     ph = LinearAlgebra.diagm([x / abs(x) for x in LinearAlgebra.diag(qr_fac.R)])
     return LinearAlgebra.mul!(A, qr_fac.Q, ph)
 end
