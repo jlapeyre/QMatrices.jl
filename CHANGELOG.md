@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.15.1
+
+Bug fixes, performance, and documentation. No intended breaking changes, but some invalid
+input that returned a wrong result now throws an error.
+
+### Fixed
+- `ket(s::AbstractString)` accepted a sign and whitespace, for example `ket("+1")` returned a
+  2-qubit ket. It now throws `ArgumentError` unless every character is `0` or `1`.
+- `ket(bs...)` returned a wrong ket for more than 8 qubits if the bits were `Int8`.
+- `bell(a, b)` returned a wrong state for arguments other than `0` and `1`, for example
+  `bell(0, 2) === b10`. It now throws `DomainError`.
+- `control(A, n)` returned a wrong matrix for `n < 0`. It now throws `DomainError`.
+- `RZZ` and `RZZpi` returned a `Complex{Rational}` matrix for `Rational` angles.
+- `U2` with `BigFloat` arguments was accurate only to about `1e-17`.
+
+### Changed
+- The parametric gates are 3 to 15 times faster, for example `RX` and `RXX`.
+  They now build matrices element by element rather than with matrix literals.
+- `RXXYY`, `RXXYYpi`, and `U2` return `ComplexF32` for `Float32` arguments, like the
+  other gates. They returned `ComplexF64`.
+
+### Documentation
+- Reorganized the module docstring. Corrected docstrings for `I2`, `R`, `Rpi`, the spin-1 matrices,
+  and the controlled gates. Documented the qubit order of `ECR`, the vectors in `magic_basis`,
+  and other details.
+- Added an installation section to the README.
+
 ## v0.15.0
 
 ### Breaking
