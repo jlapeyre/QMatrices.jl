@@ -39,7 +39,7 @@ compose("XYZ")
 function compose(gates::AbstractString; map=gate_from_name)
     c = complex(float([1 0; 0 1]))
     for g in Iterators.reverse(gates)
-        c = gate_from_name(g) * c
+        c = map(g) * c
     end
     return c
 end
