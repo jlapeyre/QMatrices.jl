@@ -85,21 +85,27 @@ ketbra(ket::AbstractVector, bra::LinearAlgebra.Adjoint) = ket * bra
 """
     ketbra(ket1::AbstractVector, ket2::AbstractVector)
 
-Return `ket1 * ket2'`
+Return `ket1 * ket2'`.
 """
 ketbra(ket1::AbstractVector, ket2::AbstractVector) = ketbra(ket1, ket2')
 
+"""
+    ketbra(bits1::Tuple, bits2::Tuple)
+
+Return `ketbra(ket(bits1...), ket(bits2...))`. For example, `ketbra((0, 1), (1, 1))` is `|01⟩⟨11|`.
+"""
 ketbra(ket1::Tuple, ket2::Tuple) = ketbra(ket(ket1...), ket(ket2...))
 
 """
     ketbra(b0::Integer, b1::Integer)
 
-Return `ketbra(ket(b0), ket(b1))`
+Return `ketbra(ket(b0), ket(b1))`.
 """
 ketbra(b0::Integer, b1::Integer) = ketbra(ket(b0), ket(b1))
 
-# Use a materialized covector. This is 8 or so times slower than using the adjoint wrapper (On Julia 1.2)
-ketbra(ket1::AbstractVector, ket2::AbstractMatrix) = ket1 * ket2 # Assume dimensions are correct. i.e. ket2 is an adjoint
+# `ket2` is a materialized covector, that is, a 1xn matrix. This is 8 or so times slower
+# than using the `Adjoint` wrapper (on Julia 1.2).
+ketbra(ket1::AbstractVector, ket2::AbstractMatrix) = ket1 * ket2
 
 """
     proj(ket::AbstractVector)

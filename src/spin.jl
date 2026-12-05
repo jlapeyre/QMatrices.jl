@@ -39,6 +39,6 @@ const S1z =
     S1x, S1y, S1z
 
 Spin-1 matrices. They are scaled so that the eigenvalues of each are `-1, 0, 1`.
-They satisfy the commutation relation `S1x * S1y - S1y * S1x == im * S1z` (and cyclic permutations).
+They satisfy the commutation relation `S1x * S1y - S1y * S1x ≈ im * S1z`, and its cyclic permutations.
 """
 S1x, S1y, S1z

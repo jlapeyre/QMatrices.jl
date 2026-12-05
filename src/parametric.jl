@@ -27,11 +27,10 @@ function Rphi(ϕ)
     return _mat2x2(1, 0, 0, cis(ϕ))
 end
 
-# Could use complex(reverse(sincospi(z))...)
 """
     _exp_ipi(z)
 
-Return `exp(im * pi * z)`. This uses the accurate `cospi` and `sinpi` functions.
+Return `exp(im * pi * z)`, computed accurately with `cispi`.
 """
 _exp_ipi(z) = cispi(z)
 
@@ -39,7 +38,7 @@ _exp_ipi(z) = cispi(z)
     Rphipi(z)
 
 Return the ``R_ϕ`` gate for ``ϕ = zπ``. This is more accurate
-than `Rphi(pi * z)`.
+than `Rphi(π * z)` for some values of `z`, for example integers and half-integers.
 """
 function Rphipi(z)
     return _mat2x2(1, 0, 0, _exp_ipi(z))
@@ -48,7 +47,7 @@ end
 """
     U2(ϕ, λ)
 
-Qiskit's `u2` gate. `U2(ϕ, λ) == U(π/2, ϕ, λ)`.
+Qiskit's `u2` gate. `U2(ϕ, λ) ≈ U(π/2, ϕ, λ)`.
 """
 function U2(ϕ, λ)
     m = _mat2x2(1, -cis(λ), cis(ϕ), cis(ϕ + λ))
@@ -130,8 +129,8 @@ end
 """
     Ualt(θ, ϕ, λ)
 
-Matrix from SU(2).
-Alternative parameterization. This is `U(θ, ϕ, λ)` times the global phase `exp(-im * (ϕ + λ)/2)`.
+Matrix from SU(2). This is [`U(θ, ϕ, λ)`](@ref U) times the global phase `exp(-im * (ϕ + λ)/2)`,
+so that the determinant is `1`.
 """
 function Ualt(θ, ϕ, λ)
     c = cos(θ/2)
@@ -153,7 +152,7 @@ end
     U(θ, ϕ, λ)
 
 Matrix from U(2). This is
-the same as qiskit's `U` or `u3` gate.
+the same as Qiskit's `U` or `u3` gate. See also [`Ualt`](@ref).
 
 ```
 U(θ, ϕ, λ) = [cos(θ/2)            -exp(iλ) sin(θ/2)
@@ -222,9 +221,9 @@ end
 @doc raw"""
     R(θ, ϕ)
 
-The R gate.
+The R gate, a rotation by `θ` about an axis in the `xy` plane at angle `ϕ` from the `x` axis.
 ```math
-R(\theta, \phi) = e^{-i \frac{\theta}{2} (\cos{\phi} x + \sin{\phi} y)}
+R(\theta, \phi) = e^{-i \frac{\theta}{2} (\cos{\phi} X + \sin{\phi} Y)}
 ```
 """
 function R(θ, ϕ)
@@ -235,10 +234,10 @@ end
 @doc raw"""
     Rpi(θ, ϕ)
 
-The R gate with θ and ϕ given as multiples of π. This may be more accurate,
-for example with integral and half-integral multiples of π.
+The R gate with `θ` and `ϕ` given as multiples of `π`. This may be more accurate,
+for example with integral and half-integral multiples of `π`.
 ```math
-Rpi(\theta, \phi) = e^{-i \frac{\pi\theta}{2} (\cos{\pi\phi} x + \sin{\pi\phi} y)}
+\mathrm{Rpi}(\theta, \phi) = e^{-i \frac{\pi\theta}{2} (\cos{\pi\phi} X + \sin{\pi\phi} Y)}
 ```
 """
 function Rpi(θ, ϕ)
@@ -248,7 +247,7 @@ end
 """
     RXX(θ)
 
-The R_XX gate, `exp(-im * θ/2 * X⊗X)`.
+The ``R_{XX}`` gate, `exp(-im * θ/2 * X ⊗ X)`.
 """
 function RXX(θ)
     _RXX(θ, sincos)
@@ -257,8 +256,8 @@ end
 """
     RXXpi(θ)
 
-The RXX gate with `θ` given as a multiple of `π`:
-`exp(-im * π * θ/2 * X⊗X)`.
+The ``R_{XX}`` gate with `θ` given as a multiple of `π`:
+`exp(-im * π * θ/2 * X ⊗ X)`.
 """
 function RXXpi(θ)
     _RXX(θ, sincospi)
@@ -279,7 +278,7 @@ end
 """
     RXXYY(θ)
 
-The R_XXYY gate, `exp(-im * θ/2 * (X⊗X + Y⊗Y))`.
+The ``R_{XX+YY}`` gate, `exp(-im * θ/2 * (X ⊗ X + Y ⊗ Y))`.
 """
 function RXXYY(θ)
     _RXXYY(θ, cos, sin)
@@ -288,7 +287,8 @@ end
 """
     RXXYYpi(θ)
 
-The R_XXYY gate with `θ` scaled by `π`. `exp(-im * π * θ/2 * (X⊗X + Y⊗Y))`
+The ``R_{XX+YY}`` gate with `θ` given as a multiple of `π`:
+`exp(-im * π * θ/2 * (X ⊗ X + Y ⊗ Y))`.
 """
 function RXXYYpi(θ)
     _RXXYY(θ, cospi, sinpi)
@@ -313,7 +313,7 @@ end
 """
     RXZ(θ)
 
-`exp(-im * θ/2 * X ⊗ Z)`
+The ``R_{XZ}`` gate, `exp(-im * θ/2 * X ⊗ Z)`.
 """
 function RXZ(θ)
     _RXZ(θ, cos, sin)
@@ -322,7 +322,7 @@ end
 """
     RXZpi(θ)
 
-`exp(-im * π * θ/2 * X ⊗ Z)`
+The ``R_{XZ}`` gate with `θ` given as a multiple of `π`: `exp(-im * π * θ/2 * X ⊗ Z)`.
 """
 function RXZpi(θ)
     _RXZ(θ, cospi, sinpi)
@@ -350,7 +350,7 @@ end
 """
     RZZ(θ)
 
-`exp(-im * θ/2 * Z ⊗ Z)`
+The ``R_{ZZ}`` gate, `exp(-im * θ/2 * Z ⊗ Z)`.
 """
 function RZZ(θ)
     _RZZ(θ, sincos)
@@ -359,7 +359,7 @@ end
 """
     RZZpi(θ)
 
-`exp(-im * π * θ/2 * Z ⊗ Z)`
+The ``R_{ZZ}`` gate with `θ` given as a multiple of `π`: `exp(-im * π * θ/2 * Z ⊗ Z)`.
 """
 function RZZpi(θ)
     _RZZ(θ, sincospi)
@@ -382,13 +382,12 @@ function _RZZ(θ, sincosf)
     # return c * II - im * s * ZZ
 end
 
-# In Qiskit, there is only RXZ, but they write
-# two versions with swapped qubits.
-# TODO: Make sure endianness story is straight here.
+# In Qiskit, there is only RZX, but they write two versions with swapped qubits.
+# Here the first qubit is the most significant, so `Z ⊗ X` means `Z` on the first qubit.
 """
     RZX(θ)
 
-`exp(-im * θ/2 * Z ⊗ X)`
+The ``R_{ZX}`` gate, `exp(-im * θ/2 * Z ⊗ X)`. `Z` acts on the first (most significant) qubit.
 """
 function RZX(θ)
     _RZX(θ, cos, sin)
@@ -397,7 +396,7 @@ end
 """
     RZXpi(θ)
 
-`exp(-im * π * θ/2 * Z ⊗ X)`
+The ``R_{ZX}`` gate with `θ` given as a multiple of `π`: `exp(-im * π * θ/2 * Z ⊗ X)`.
 """
 function RZXpi(θ)
     _RZX(θ, cospi, sinpi)
