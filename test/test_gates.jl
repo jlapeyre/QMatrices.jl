@@ -104,7 +104,7 @@ end
     @test proj(1) == [0 0; 0 1]
     @test E(2, 1, 2) == [0 1; 0 0]
     @test E(2, 3, 2, 3) == [0 0 0; 0 0 1]
-    @test_throws ErrorException E(2, 3, 3)
+    @test_throws ArgumentError E(2, 3, 3)
 end
 
 @testset "Bell states" begin
@@ -157,14 +157,20 @@ end
         @test eltype(o) <: Real
         @test o * o' ≈ I
     end
-    @test eltype(random_unitary(Float32, 2)) == ComplexF32
-    @test_throws ArgumentError random_unitary(Float32, 3)
-    for n in (2, 4)
-        A = zeros(ComplexF64, n, n)
+    for T in (Float32, Float64, BigFloat), n in (1, 2, 3)
+        u = random_unitary(T, n)
+        @test eltype(u) == Complex{T}
+        @test isapprox(u * u', I; atol = 10 * eps(T))
+    end
+    for T in (ComplexF32, ComplexF64, Complex{BigFloat}), n in (2, 4)
+        A = zeros(T, n, n)
         @test random_unitary!(A) === A
         @test isunitary(A)
     end
-    @test_throws ErrorException random_unitary!(zeros(ComplexF64, 2, 3))
+    A = zeros(ComplexF64, 4, 4)
+    random_unitary!(view(A, :, :))
+    @test isunitary(A)
+    @test_throws DimensionMismatch random_unitary!(zeros(ComplexF64, 2, 3))
 end
 
 @testset "random_unitary_hermitian" begin

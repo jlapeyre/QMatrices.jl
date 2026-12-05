@@ -1,10 +1,7 @@
 using QMatrices
 using Test
 
-# JET is not in the test dependencies. To run it, add JET to the test environment.
-# @testset "JET" begin
-#     include("jet_test.jl")
-# end
+# JET static analysis has its own environment. See test/jet/runtests.jl
 
 include("test_basic.jl")
 include("test_gates.jl")

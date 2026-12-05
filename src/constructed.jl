@@ -11,7 +11,7 @@ elsewhere. That is, a computational-basis element of the space of `n`x`m` matric
 If `m` is omitted, it is equal to `n`.
 """
 function E(n::Integer, m::Integer, a::Integer, b::Integer)
-    (1 <= a <= n && 1 <= b <= m) || error("E: Invalid indices, violate 1 <= $a <= $n && 1 <= $b <= $m")
+    (1 <= a <= n && 1 <= b <= m) || throw(ArgumentError("E: invalid indices, require 1 <= $a <= $n and 1 <= $b <= $m"))
     Em = zeros(Int8,  n, m)
     Em[a, b] = 1
     return Em

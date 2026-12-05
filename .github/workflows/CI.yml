@@ -44,3 +44,14 @@ jobs:
           files: lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
+  jet:
+    name: JET static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - name: Run JET
+        run: julia --project=test/jet -e 'using Pkg; Pkg.instantiate(); include("test/jet/runtests.jl")'
