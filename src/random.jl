@@ -127,16 +127,13 @@ end
 """
     random_special_unitary(n::Integer)
 
-Return an `n`x`n` random special unitary matrix.
+Return an `n`x`n` Haar-random special unitary matrix.
 
-This is computed by scaling the eigenvalues of a Haar-random unitary matrix.
+This is computed by dividing a Haar-random unitary matrix `u` by an `n`th root of `det(u)`.
 """
 function random_special_unitary(n::Integer)
     u = random_unitary(n)
-    eigs = LinearAlgebra.eigen(u)
-    (U, evals) = (eigs.vectors, eigs.values)
-    scaled_evals = evals ./ prod(evals)^(1/n)
-    U' * LinearAlgebra.diagm(scaled_evals) * U
+    return u ./ LinearAlgebra.det(u)^(1/n)
 end
 
 """
