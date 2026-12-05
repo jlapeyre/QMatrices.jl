@@ -49,6 +49,7 @@ function _ket_from_int_args(bs::Integer...)
     pos = 1
     n = length(bs)
     for (i, val) in enumerate(bs)
+        (val == 0 || val == 1) || throw(DomainError(val, "each bit must be 0 or 1"))
         pos += val << (n-i)
     end
     return _ket(pos, length(bs))
@@ -123,6 +124,7 @@ Return a controlled-`A` gate with `n_control_bits` control bits.
 function control(A::AbstractMatrix, n_control_bits=1)
     T = eltype(A)
     dA = checksquare(A)
+    ispow2(dA) || throw(DimensionMismatch("control: dimension of A must be a power of 2, got $dA"))
     nqubits = ILog2.ilog2(dA) + n_control_bits
     d = 2^nqubits
     controlled_A = zeros(T, (d, d))
