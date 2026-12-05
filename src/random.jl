@@ -51,15 +51,6 @@ function _random_unitary_2x2(::Type{T}) where T
             -cis(-gamma + alpha) * sp  cis(-beta + alpha) * cp]
 end
 
-function _random_unitary_2x2B()
-    sp_squared = rand() # sin^2(phi)
-    sp = sqrt(sp_squared) # sin(phi)
-    cp = sqrt(1 - sp_squared) # cos(phi)
-    (alpha, beta, gamma) = 2 .* (rand(), rand(), rand())
-    return [cispi(beta + alpha)    * cp  cispi(gamma + alpha) * sp
-            -cispi(-gamma + alpha) * sp  cispi(-beta + alpha) * cp]
-end
-
 function _random_unitary_2x2!(a::Matrix{<:Complex})
     size(a) == (2, 2) || throw(DimensionMismatch("Expecting a 2x2 complex matrix"))
     # TODO: check for 1 based, or other layout checks

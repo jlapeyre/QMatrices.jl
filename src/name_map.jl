@@ -1,22 +1,10 @@
-const FLOAT_TYPE = Float64
-
-const GATE_NAME_MAP = Dict{Symbol, Matrix{Complex{Float64}}}()
-
-function mybigfloat(z::Complex)
-    complex(Float64(z.re), Float64(z.im))
-end
-
-function mybigfloat(x)
-    Float64(x)
-end
+const GATE_NAME_MAP = Dict{Symbol, Matrix{ComplexF64}}()
 
 for g in (:X, :Y, :Z, :H, :S, :T, :SX)
-    m1 = complex(@eval $g)
-    gm = mybigfloat.(m1)
-    GATE_NAME_MAP[g] = gm
+    GATE_NAME_MAP[g] = ComplexF64.(getfield(@__MODULE__, g))
 end
 
-GATE_NAME_MAP[:W] = mybigfloat.(cispi(1/4) * [1 0; 0 1])
+GATE_NAME_MAP[:W] = ComplexF64.(cispi(1/4) * [1 0; 0 1])
 
 function gate_from_name(s)
     return GATE_NAME_MAP[Symbol(s)]
